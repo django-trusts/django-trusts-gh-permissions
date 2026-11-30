@@ -12,7 +12,7 @@ from gh_permissions.models import (
     Repository,
 )
 from gh_permissions.services import ensure_owner_group
-from tests.fixtures import gh_policy_document, gh_trusts
+from tests.fixtures import gh_lockfile, gh_trusts
 from trusts.decorators import filter_by_permitted_content
 from trusts.models import PermittedQuerySet
 
@@ -165,8 +165,8 @@ class SubIssueAlongAuthorizationTest(TestCase):
         self.grant.delete()
         self.assertFalse(self.alice.has_perm(_TRIAGE, self.leaf))
 
-    def test_policy_document_records_forward_and_reverse_recursive_sql(self):
-        document = gh_policy_document()
+    def test_build_lockfile_records_forward_and_reverse_recursive_sql(self):
+        document = gh_lockfile()
         content = next(
             item for item in document['backends'][0]['contents']
             if item['model'] == 'gh_permissions.Issue'

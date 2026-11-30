@@ -23,10 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KERNEL_CHECKOUT: ${{ github.workspace }}/.deps/django-trusts
-      # Committed trusts-policy.lock.yaml is the MySQL 8.4 rendering.
+      # Committed trusts.lock.yaml is the MySQL 8.4 rendering.
       # This job still runs trusts.E009 and the byte comparison, against
       # a SQLite rendering at its own path.
-      TRUSTS_POLICY_LOCKFILE: ${{ github.workspace }}/.ci/trusts-policy.sqlite.lock.yaml
+      TRUSTS_LOCKFILE: ${{ github.workspace }}/.ci/trusts.sqlite.lock.yaml
     strategy:
       fail-fast: false
       matrix:
@@ -61,10 +61,10 @@ jobs:
         PY
         fi
         python -c "import django; assert django.VERSION[:2] == (6, 1), django.VERSION"
-    - name: Render SQLite policy lock for this job
+    - name: Render SQLite lockfile for this job
       run: |
         mkdir -p .ci
-        python -m django trusts_policy_sql --lock --settings=tests.settings
+        python -m django trusts_lockfile --lock --settings=tests.settings
     - name: Tests
       run: |
         coverage run -m tests.runtests
@@ -93,7 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KERNEL_CHECKOUT: ${{ github.workspace }}/.deps/django-trusts
-      TRUSTS_POLICY_LOCKFILE: ${{ github.workspace }}/.ci/trusts-policy.sqlite.lock.yaml
+      TRUSTS_LOCKFILE: ${{ github.workspace }}/.ci/trusts.sqlite.lock.yaml
     steps:
     - uses: actions/checkout@v4
     - uses: actions/checkout@v4
@@ -115,15 +115,15 @@ jobs:
         python -m pip install -e .deps/django-trusts --config-settings editable_mode=compat
         python -m pip install -e . --config-settings editable_mode=compat
         mkdir -p .ci
-        python -m django trusts_policy_sql --lock --settings=tests.settings
+        python -m django trusts_lockfile --lock --settings=tests.settings
         coverage run -m tests.runtests
         python -m django migrate --noinput --settings=tests.settings
         python -m django check --settings=tests.settings
         python -m django makemigrations gh_permissions --check --settings=tests.settings
 
-  policy-lock-mysql:
+  lockfile-mysql:
     if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
-    name: policy lock (MySQL 8.4)
+    name: Trusts lockfile (MySQL 8.4)
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -164,25 +164,25 @@ jobs:
         python -m pip install "Django>=6.1,<6.2" mysqlclient
         python -m pip install -e .deps/django-trusts --config-settings editable_mode=compat
         python -m pip install -e . --config-settings editable_mode=compat
-    - name: Render current MySQL policy
-      id: mysql-policy-lock
+    - name: Render current MySQL lockfile
+      id: mysql-lockfile
       run: |
         mkdir -p .ci
-        TRUSTS_POLICY_LOCKFILE="${GITHUB_WORKSPACE}/.ci/trusts-policy.mysql.lock.yaml" python -m django trusts_policy_sql --lock --settings=tests.settings
+        TRUSTS_LOCKFILE="${GITHUB_WORKSPACE}/.ci/trusts.mysql.lock.yaml" python -m django trusts_lockfile --lock --settings=tests.settings
     - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() && steps.mysql-policy-lock.outcome == 'success' }}
+      if: ${{ !cancelled() && steps.mysql-lockfile.outcome == 'success' }}
       with:
-        name: gh-mysql-policy-lock
-        path: .ci/trusts-policy.mysql.lock.yaml
+        name: gh-mysql-lockfile
+        path: .ci/trusts.mysql.lock.yaml
     - name: Lockfile check, migrate, and migration drift
       run: |
         python - <<'PY'
         from pathlib import Path
-        text = Path('trusts-policy.lock.yaml').read_text()
+        text = Path('trusts.lock.yaml').read_text()
         if 'sql: |-' not in text:
-            raise SystemExit('committed policy SQL is not a multi-line literal')
+            raise SystemExit('committed lockfile SQL is not a multi-line literal')
         if 'django.db.backends.mysql' not in text:
-            raise SystemExit('committed policy lock is not the MySQL rendering')
+            raise SystemExit('committed lockfile is not the MySQL rendering')
         PY
         python -m django check --settings=tests.settings
         python -m django migrate --noinput --settings=tests.settings
@@ -234,7 +234,7 @@ jobs:
       actions: write
     env:
       TRUSTS_FOLLOW_CORE: "1"
-      TRUSTS_POLICY_LOCKFILE: ${{ github.workspace }}/.ci/trusts-policy.sqlite.lock.yaml
+      TRUSTS_LOCKFILE: ${{ github.workspace }}/.ci/trusts.sqlite.lock.yaml
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-python@v5
@@ -306,19 +306,19 @@ jobs:
             raise SystemExit("installed Core has no commit id")
         print("Core SHA: %s" % sha)
         PY
-    - name: Generate SQLite policy lockfile
-      id: sqlite-policy-lock
+    - name: Generate SQLite lockfile
+      id: sqlite-lockfile
       if: ${{ !cancelled() }}
       run: |
         set -euo pipefail
         mkdir -p .ci
-        python -m django trusts_policy_sql --lock --settings=tests.settings
+        python -m django trusts_lockfile --lock --settings=tests.settings
         python - <<'PY'
         from pathlib import Path
-        text = Path(".ci/trusts-policy.sqlite.lock.yaml").read_text()
+        text = Path(".ci/trusts.sqlite.lock.yaml").read_text()
         header = text.split("backends:", 1)[0]
         if "django.db.backends.sqlite3" not in header:
-            raise SystemExit("policy lock is not the SQLite rendering")
+            raise SystemExit("lockfile is not the SQLite rendering")
         PY
 
     - name: Tests
@@ -329,11 +329,11 @@ jobs:
       run: python -m django check --settings=tests.settings
     - name: makemigrations --check
       run: python -m django makemigrations gh_permissions --check --settings=tests.settings
-    - name: Upload SQLite policy lockfile
-      if: ${{ !cancelled() && steps.sqlite-policy-lock.outcome == 'success' }}
+    - name: Upload SQLite lockfile
+      if: ${{ !cancelled() && steps.sqlite-lockfile.outcome == 'success' }}
       uses: actions/upload-artifact@v4
       with:
-        name: sqlite-policy-lock
-        path: .ci/trusts-policy.sqlite.lock.yaml
+        name: sqlite-lockfile
+        path: .ci/trusts.sqlite.lock.yaml
         retention-days: 7
         if-no-files-found: error

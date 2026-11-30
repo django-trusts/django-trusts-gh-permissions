@@ -15,7 +15,7 @@ from django.http import HttpRequest
 from django.test import TestCase
 import yaml
 
-from trusts.decorators import authorization_required
+from trusts.decorators import permission_required
 from trusts.models import AuthorizedQuerySet
 
 from gh_permissions.backends import GhAuthorizationBackend
@@ -32,7 +32,7 @@ from gh_permissions.services import create_organization, create_user
 from tests.fixtures import (
     guard_ok,
     permission_code,
-    policy_sql_text,
+    lockfile_text,
     repository_permission,
 )
 
@@ -46,10 +46,10 @@ _REPO_CODES = {
 }
 
 
-_org_manage = authorization_required(Organization, _MANAGE)(guard_ok)
-_org_read = authorization_required(Organization, _READ)(guard_ok)
-_repo_read = authorization_required(Repository, _READ)(guard_ok)
-_repo_manage = authorization_required(Repository, _MANAGE)(guard_ok)
+_org_manage = permission_required(Organization, _MANAGE)(guard_ok)
+_org_read = permission_required(Organization, _READ)(guard_ok)
+_repo_read = permission_required(Repository, _READ)(guard_ok)
+_repo_manage = permission_required(Repository, _MANAGE)(guard_ok)
 
 
 def _permission(model, codename):
@@ -225,7 +225,7 @@ class OwnerContentTypeMatrixTest(TestCase):
         )
         self.assertFalse(hasattr(self.organization, 'get_permitted_users'))
 
-    def test_authorization_required_denies_the_crossed_pair(self):
+    def test_permission_required_denies_the_crossed_pair(self):
         self.assertEqual(
             _org_manage(_request(self.owner), pk=self.organization.pk), 'ok',
         )
@@ -256,8 +256,8 @@ class OwnerContentTypeMatrixTest(TestCase):
         self.assertNotIn(root, permitted)
         self.assertNotIn(self.owner, permitted)
 
-    def test_policy_sql_requires_the_protected_models_content_type(self):
-        document = yaml.safe_load(policy_sql_text())
+    def test_lockfile_requires_the_protected_models_content_type(self):
+        document = yaml.safe_load(lockfile_text())
         contents = document['backends'][0]['contents']
         seen = set()
         for content in contents:

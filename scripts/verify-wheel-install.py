@@ -134,7 +134,7 @@ def main() -> int:
     if not isinstance(owner, TrustsConfigMixin):
         raise SystemExit('GhPermissionsConfig does not own a Trusts catalog')
 
-    document = GhAuthorizationBackend().policy_document()
+    document = GhAuthorizationBackend().build_lockfile()
     if document.get('schema_version') != 1:
         raise SystemExit(
             'GH policy document schema is %r' % document.get('schema_version')

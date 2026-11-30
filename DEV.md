@@ -19,9 +19,9 @@ replaces the `along=` reset field with a path condition. gh-permissions register
 no user override. An active superuser
 is included in a reverse permitted-user set only with a real grant,
 and does not skip `manage_organization` or the admin scope filter.
-The committed `trusts-policy.lock.yaml` is the MySQL 8.4
+The committed `trusts.lock.yaml` is the MySQL 8.4
 rendering, matching deployment. SQLite CI renders a job-local lockfile
-and points `TRUSTS_POLICY_LOCKFILE` at that path, so `trusts.E009` and
+and points `TRUSTS_LOCKFILE` at that path, so `trusts.E009` and
 the byte comparison still run on SQLite. Do not float past this commit.
 The paired Core also contains delegation #280, permission content-type
 enforcement #269, and terminal permission collections #264.
@@ -297,9 +297,9 @@ them.
 
 The job installs `requirements.txt`, then force-reinstalls Core from
 the chosen revision with `--no-deps`, and logs the Core commit. It
-runs the full test suite, then generates the SQLite policy lockfile.
+runs the full test suite, then generates the SQLite lockfile.
 If generation fails, the job fails. The file is uploaded as the
-`sqlite-policy-lock` artifact and kept for seven days. The job does
+`sqlite-lockfile` artifact and kept for seven days. The job does
 not comment on pull requests. It also runs from a manual dispatch and
 every night.
 
@@ -308,11 +308,11 @@ every night.
 ```
 python -m pip install "Django>=6.1,<6.2" coverage
 python -m pip install -e .
-# Committed trusts-policy.lock.yaml is MySQL 8.4. The SQLite suite
+# Committed trusts.lock.yaml is MySQL 8.4. The SQLite suite
 # compares a rendering at its own path.
-export TRUSTS_POLICY_LOCKFILE="$(pwd)/.ci/trusts-policy.sqlite.lock.yaml"
+export TRUSTS_LOCKFILE="$(pwd)/.ci/trusts.sqlite.lock.yaml"
 mkdir -p .ci
-python -m django trusts_policy_sql --lock --settings=tests.settings
+python -m django trusts_lockfile --lock --settings=tests.settings
 python -m tests.runtests
 python -m django check --settings=tests.settings
 ```

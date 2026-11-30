@@ -127,7 +127,7 @@ issue.get_permitted_users(triage_permission)
 ```
 
 Removing the permission from the assignment, or deleting the assignment,
-revokes both directions immediately. The policy lock records the same
+revokes both directions immediately. The Trusts lockfile records the same
 bounded recursive SQL for forward and reverse inquiries.
 
 Re-parenting changes effective authority immediately because the assignment

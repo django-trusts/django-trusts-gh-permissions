@@ -29,7 +29,7 @@ from gh_permissions.services import (
     create_repository,
     create_user,
 )
-from trusts.decorators import authorization_required
+from trusts.decorators import permission_required
 from tests.fixtures import guard_ok
 
 
@@ -37,7 +37,7 @@ _READ = 'gh_permissions.read_repository'
 _MANAGE = 'gh_permissions.manage_organization'
 
 
-_manage_guard = authorization_required(Organization, _MANAGE)(guard_ok)
+_manage_guard = permission_required(Organization, _MANAGE)(guard_ok)
 
 
 def _request(user):
@@ -238,7 +238,7 @@ class SuperuserGrantTests(TestCase):
         self.assertIn(self.organization, visible)
         self.assertIn(self.superuser.personal_organization, visible)
 
-    def test_authorization_required_denies_an_ungranted_superuser(self):
+    def test_permission_required_denies_an_ungranted_superuser(self):
         with self.assertRaises(PermissionDenied):
             _manage_guard(_request(self.superuser), pk=self.organization.pk)
         self.assertEqual(
