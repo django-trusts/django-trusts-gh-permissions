@@ -386,7 +386,7 @@ class RepositoryDelegationTest(TestCase):
         self.sponsor.save(update_fields=('is_active',))
         self._assert_all_projections(False)
 
-    def test_policy_lock_shows_left_requirements_and_ordinary_inner_union(self):
+    def test_lockfile_shows_left_requirements_and_ordinary_inner_union(self):
         document = yaml.safe_load(lockfile_text())
         repository = next(
             content
