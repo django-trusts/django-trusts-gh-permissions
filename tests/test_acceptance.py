@@ -3,7 +3,7 @@
 from django.db.models.query import QuerySet
 from django.test import TransactionTestCase
 
-from trusts.models import AuthorizedManager, AuthorizedQuerySet
+from trusts.models import PermittedManager, PermittedQuerySet
 
 from gh_permissions.backends import GhAuthorizationBackend
 from gh_permissions.models import (
@@ -26,12 +26,12 @@ class GhAuthorizationTest(GhFixtureMixin, TransactionTestCase):
         with self.assertNumQueries(1):
             via_obj = backend.has_perm(principal, code, obj)
         with self.assertNumQueries(1):
-            via_exists = Repository.objects.filter(pk=obj.pk).authorized(
+            via_exists = Repository.objects.filter(pk=obj.pk).permitted(
                 principal, operation,
             ).exists()
         with self.assertNumQueries(1):
             via_list = obj in list(
-                Repository.objects.filter(pk=obj.pk).authorized(
+                Repository.objects.filter(pk=obj.pk).permitted(
                     principal, operation,
                 )
             )
@@ -126,7 +126,7 @@ class GhAuthorizationTest(GhFixtureMixin, TransactionTestCase):
         self._object_list_agree(self.member, self.read, self.repo_b, True)
         with self.assertNumQueries(1):
             listed = list(
-                Repository.objects.authorized(self.member, self.read)
+                Repository.objects.permitted(self.member, self.read)
                 .order_by('pk').values_list('pk', flat=True)
             )
         self.assertEqual(listed, [self.repo_a.pk, self.repo_b.pk])
@@ -150,7 +150,7 @@ class GhAuthorizationTest(GhFixtureMixin, TransactionTestCase):
         )
         with self.assertNumQueries(1):
             listed = list(
-                Repository.objects.authorized(self.collaborator, self.write)
+                Repository.objects.permitted(self.collaborator, self.write)
                 .order_by('pk').values_list('pk', flat=True)
             )
         self.assertEqual(listed, [self.repo_a.pk, self.repo_b.pk])
@@ -176,18 +176,18 @@ class GhAuthorizationTest(GhFixtureMixin, TransactionTestCase):
     def test_authorized_listing_is_sql_and_fixed_query_count(self):
         with self.assertNumQueries(1):
             listed = list(
-                Repository.objects.authorized(
+                Repository.objects.permitted(
                     self.collaborator, self.write,
                 ).order_by('pk').values_list('pk', flat=True)
             )
         self.assertEqual(listed, [self.repo_b.pk])
         exists_sql = str(
-            Repository.objects.filter(pk=self.repo_b.pk).authorized(
+            Repository.objects.filter(pk=self.repo_b.pk).permitted(
                 self.collaborator, self.write,
             ).query
         )
         list_sql = str(
-            Repository.objects.authorized(self.collaborator, self.write).query
+            Repository.objects.permitted(self.collaborator, self.write).query
         )
         combined = (exists_sql + list_sql).lower().replace('_', '').replace('"', '')
         self.assertIn('exists', combined)
@@ -196,18 +196,18 @@ class GhAuthorizationTest(GhFixtureMixin, TransactionTestCase):
     def test_team_listing_is_sql_and_fixed_query_count(self):
         with self.assertNumQueries(1):
             listed = list(
-                Repository.objects.authorized(
+                Repository.objects.permitted(
                     self.member, self.read,
                 ).order_by('pk').values_list('pk', flat=True)
             )
         self.assertEqual(listed, [self.repo_a.pk])
         exists_sql = str(
-            Repository.objects.filter(pk=self.repo_a.pk).authorized(
+            Repository.objects.filter(pk=self.repo_a.pk).permitted(
                 self.member, self.read,
             ).query
         )
         list_sql = str(
-            Repository.objects.authorized(self.member, self.read).query
+            Repository.objects.permitted(self.member, self.read).query
         )
         combined = (exists_sql + list_sql).lower().replace('_', '').replace('"', '')
         self.assertIn('exists', combined)
@@ -215,7 +215,7 @@ class GhAuthorizationTest(GhFixtureMixin, TransactionTestCase):
 
     def test_query_construction_is_lazy_and_filters_before_pagination(self):
         with self.assertNumQueries(0):
-            qs = Repository.objects.all().authorized(self.member, self.read)
+            qs = Repository.objects.all().permitted(self.member, self.read)
         self.assertIsInstance(qs, QuerySet)
         self.assertIsNone(qs._result_cache)
         with self.assertNumQueries(1):
@@ -223,7 +223,7 @@ class GhAuthorizationTest(GhFixtureMixin, TransactionTestCase):
                 list(qs.order_by('pk').values_list('pk', flat=True)),
                 [self.repo_a.pk],
             )
-        page = Repository.objects.order_by('pk').authorized(
+        page = Repository.objects.order_by('pk').permitted(
             self.member, self.read,
         )[:1]
         with self.assertNumQueries(1):
@@ -238,7 +238,7 @@ class GhAuthorizationTest(GhFixtureMixin, TransactionTestCase):
     def test_string_permission_fails_closed_with_zero_sql(self):
         with self.assertNumQueries(0):
             listed = list(
-                Repository.objects.authorized(self.collaborator, 'write'),
+                Repository.objects.permitted(self.collaborator, 'write'),
             )
         self.assertEqual(listed, [])
 
@@ -249,9 +249,9 @@ class StockAuthorizedManagerTest(GhFixtureMixin, TransactionTestCase):
     reset_sequences = True
 
     def test_stock_manager_reads_the_gh_policy(self):
-        self.assertIs(type(Repository.objects), AuthorizedManager)
-        self.assertIs(Repository.objects._queryset_class, AuthorizedQuerySet)
-        self.assertIs(type(Organization.objects), AuthorizedManager)
+        self.assertIs(type(Repository.objects), PermittedManager)
+        self.assertIs(Repository.objects._queryset_class, PermittedQuerySet)
+        self.assertIs(type(Organization.objects), PermittedManager)
 
         roots = [trust['root'] for _model, trust in gh_trusts()]
         self.assertEqual(
@@ -266,11 +266,11 @@ class StockAuthorizedManagerTest(GhFixtureMixin, TransactionTestCase):
         )
 
         listed = list(
-            Repository.objects.authorized(self.member, self.read).order_by('pk')
+            Repository.objects.permitted(self.member, self.read).order_by('pk')
         )
         self.assertEqual(listed, [self.repo_a])
         listed_direct = list(
-            Repository.objects.authorized(
+            Repository.objects.permitted(
                 self.collaborator, self.write,
             ).order_by('pk')
         )

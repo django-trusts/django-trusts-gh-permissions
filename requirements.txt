@@ -2,4 +2,4 @@
 # django-trusts>=1.0.0.dev3,<2 does not match PyPI 0.10.x. Until 1.x is
 # published, install a path/git core first or use the companion wheel.
 Django>=6.1,<6.2
-django-trusts @ git+https://github.com/django-trusts/django-trusts.git@e19f2fdb0b9bf281c72b3baedae9948d1b7c7bfc
+django-trusts @ git+https://github.com/django-trusts/django-trusts.git@c8ed43e81ba356fa0c40a0bc6bee3f003a70b1e9

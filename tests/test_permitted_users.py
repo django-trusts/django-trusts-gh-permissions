@@ -1,9 +1,9 @@
-"""Reverse inquiry agrees with has_perm and with authorized listings.
+"""Reverse inquiry agrees with has_perm and with content listings.
 
-``authorized`` takes the ``auth.Permission`` instance. ``has_perm`` and
-``permitted`` accept the Django permission string as the alias. The
-example user manager supplies ``User.objects.permitted``. ``Repository``
-supplies ``get_permitted_users``.
+``.permitted(user, permission)`` accepts an ``auth.Permission`` instance
+or a Django permission string. The example user manager supplies
+``User.objects.permitted(content, perm)``. ``Repository`` supplies
+``get_permitted_users``.
 """
 
 from django.contrib.auth import get_user_model
@@ -28,7 +28,7 @@ class PermittedUsersAgreementTest(GhFixtureMixin, TestCase):
         self.assertNotIn('example.models', source)
         self.assertTrue(hasattr(get_user_model().objects, 'permitted'))
         self.assertTrue(hasattr(self.repo_a, 'get_permitted_users'))
-        self.assertFalse(hasattr(Repository.objects, 'permitted'))
+        self.assertTrue(hasattr(Repository.objects, 'permitted'))
 
     def test_direct_and_team_grants_agree_across_the_four_spellings(self):
         User = get_user_model()
@@ -62,7 +62,7 @@ class PermittedUsersAgreementTest(GhFixtureMixin, TestCase):
                 self.assertEqual(user.pk in manager_ids, granted)
                 with self.assertNumQueries(1):
                     listed = repository in list(
-                        Repository.objects.authorized(user, permission)
+                        Repository.objects.permitted(user, permission)
                     )
                 self.assertEqual(listed, granted)
 
@@ -102,7 +102,7 @@ class PermittedUsersAgreementTest(GhFixtureMixin, TestCase):
         )
         self.assertFalse(self.collaborator.has_perm(_WRITE, self.repo_b))
         self.assertEqual(
-            list(Repository.objects.authorized(self.collaborator, self.write)),
+            list(Repository.objects.permitted(self.collaborator, self.write)),
             [],
         )
 
@@ -116,7 +116,7 @@ class PermittedUsersAgreementTest(GhFixtureMixin, TestCase):
             set(User.objects.permitted(self.repo_a, self.read)),
         )
         self.assertEqual(
-            list(Repository.objects.authorized(self.member, self.read)),
+            list(Repository.objects.permitted(self.member, self.read)),
             [],
         )
 
@@ -136,7 +136,7 @@ class PermittedUsersAgreementTest(GhFixtureMixin, TestCase):
         )
         self.assertNotIn(
             self.repo_a,
-            set(Repository.objects.authorized(superuser, self.read)),
+            set(Repository.objects.permitted(superuser, self.read)),
         )
         from gh_permissions.models import RepositoryCollaborator
         granted = RepositoryCollaborator.objects.create(
@@ -149,5 +149,5 @@ class PermittedUsersAgreementTest(GhFixtureMixin, TestCase):
         )
         self.assertIn(
             self.repo_a,
-            set(Repository.objects.authorized(superuser, self.read)),
+            set(Repository.objects.permitted(superuser, self.read)),
         )

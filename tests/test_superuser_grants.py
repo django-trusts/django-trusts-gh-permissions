@@ -85,7 +85,7 @@ class SuperuserGrantTests(TestCase):
             )
             self.assertNotIn(
                 self.repository,
-                set(Repository.objects.authorized(user, self.read)),
+                set(Repository.objects.permitted(user, self.read)),
             )
             self.assertNotIn(
                 user,
@@ -132,11 +132,11 @@ class SuperuserGrantTests(TestCase):
             )
             self.assertIn(
                 self.organization,
-                set(Organization.objects.authorized(user, self.manage)),
+                set(Organization.objects.permitted(user, self.manage)),
             )
             self.assertIn(
                 self.repository,
-                set(Repository.objects.authorized(user, self.read)),
+                set(Repository.objects.permitted(user, self.read)),
             )
             self.assertIn(
                 user,
@@ -175,7 +175,7 @@ class SuperuserGrantTests(TestCase):
         )
         self.assertNotIn(
             self.organization,
-            set(Organization.objects.authorized(self.superuser, self.manage)),
+            set(Organization.objects.permitted(self.superuser, self.manage)),
         )
         self.assertNotIn(
             self.superuser,

@@ -15,7 +15,7 @@ The relationship functions take an actor. Each one runs in one
 ``delete_repository`` locks the stored repository and that
 repository's organization, then deletes. Collaborator rows and team
 grants cascade only after that authorization.
-The inquiry is ``Organization.objects.authorized`` on that locked row.
+The inquiry is ``Organization.objects.permitted`` on that locked row.
 It reads stored ``OrganizationOwnership`` rows. A submitted instance,
 a new ownership row, or a permission bundle is not that evidence.
 
@@ -24,7 +24,7 @@ An active superuser is held to that same ownership row; the flag is
 not a grant. A persisted inactive actor is denied before the inquiry,
 whether or not an ownership row exists. Missing parents, duplicate
 targets, and a team grant whose team and repository organizations
-differ still fail. ``.authorized`` and these writes follow the same
+differ still fail. ``.permitted`` and these writes follow the same
 ownership rows.
 
 Ownership update and delete keep at least one owner on every
@@ -449,7 +449,7 @@ def _require_manage(actor, organizations):
     """Require ``manage_organization`` on each locked organization.
 
     ``actor`` is the row reloaded inside the write. An inactive actor
-    is denied before ``Organization.objects.authorized``. An active
+    is denied before ``Organization.objects.permitted``. An active
     superuser is not a special case: the same ownership row is required.
     """
     if not actor.is_active:
@@ -460,7 +460,7 @@ def _require_manage(actor, organizations):
         if organization.pk in seen:
             continue
         seen.add(organization.pk)
-        allowed = Organization.objects.authorized(
+        allowed = Organization.objects.permitted(
             actor, permission,
         ).filter(pk=organization.pk)
         if not allowed.exists():

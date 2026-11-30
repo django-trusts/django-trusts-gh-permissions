@@ -105,7 +105,7 @@ class Issue6AuthorizationProofs(TestCase):
         )
         collaboration.permissions.add(write)
 
-        listed = list(Repository.objects.authorized(user, write))
+        listed = list(Repository.objects.permitted(user, write))
         self.assertIn(repo, listed)
         self.assertTrue(
             GhAuthorizationBackend().has_perm(

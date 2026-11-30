@@ -121,7 +121,7 @@ Reverse inquiry answers who may triage a selected issue:
 
 ```python
 user.has_perm("gh_permissions.triage_issue", issue)
-Issue.objects.authorized(user, triage_permission)
+Issue.objects.permitted(user, triage_permission)
 User.objects.permitted(issue, triage_permission)
 issue.get_permitted_users(triage_permission)
 ```
@@ -305,9 +305,8 @@ A `permission=` registration does not contribute to
 Object decisions and authorized listings share the same compiled
 policy. The permission row is `auth.Permission`. Codename shape is
 `gh_permissions.read_repository` and `gh_permissions.write_repository`
-(and `gh_permissions.admin_repository`). `Repository.objects.authorized`
-takes that permission instance. `has_perm` and `permitted` also accept
-the Django permission string as the alias.
+(and `gh_permissions.admin_repository`). `Repository.objects.permitted`
+takes that permission instance or the Django permission string.
 
 ```python
 from example.models import User
@@ -317,13 +316,13 @@ from gh_permissions.models import Repository
 GhAuthorizationBackend().has_perm(
     user, 'gh_permissions.read_repository', repository,
 )
-Repository.objects.authorized(user, operation)
+Repository.objects.permitted(user, operation)
 user.has_perm('gh_permissions.read_repository', repository)
 User.objects.permitted(repository, 'gh_permissions.read_repository')
 repository.get_permitted_users('gh_permissions.read_repository')
 ```
 
-`Repository.objects` is the stock core `AuthorizedManager`.
+`Repository.objects` is the stock core `PermittedManager`.
 `Repository` mixes in `PermittedUsersMixin`. With the example user
 manager, the same rows are `User.objects.permitted(repository, perm)`.
 
@@ -357,7 +356,7 @@ permission grants only on an object whose content type matches
 grant. The repository codenames are the grants on that organization's
 repositories. `read_repository` on an organization, and
 `manage_organization` on a repository, are denials.
-`Organization.objects.authorized(user, manage_organization)` is the
+`Organization.objects.permitted(user, manage_organization)` is the
 organizations that user owns. The org-owner admin adapter uses that
 queryset. Conventional organization create, rename, and delete in
 admin call the domain services. User create, rename, and delete call

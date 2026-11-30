@@ -2,4 +2,4 @@
 # Paired with django-trusts #379 so exact-pin jobs see the lockfile names.
 # #378 is repinned after #379 lands. Never pin django-trusts-zero.
 # Do not float past this commit.
-ref=e19f2fdb0b9bf281c72b3baedae9948d1b7c7bfc
+ref=c8ed43e81ba356fa0c40a0bc6bee3f003a70b1e9

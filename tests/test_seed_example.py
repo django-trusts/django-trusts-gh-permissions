@@ -129,13 +129,13 @@ class SeedExampleCommandTests(TestCase):
             )
             self.assertNotIn(
                 repository,
-                list(Repository.objects.authorized(superuser, permission)),
+                list(Repository.objects.permitted(superuser, permission)),
             )
             self.assertTrue(superuser.has_perm(code, repository))
             for user in ordinary:
                 granted = user.has_perm(code, repository)
                 listed = repository in list(
-                    Repository.objects.authorized(user, permission)
+                    Repository.objects.permitted(user, permission)
                 )
                 self.assertEqual(listed, granted)
                 self.assertEqual(user in via_manager, granted)
@@ -167,7 +167,7 @@ class SeedExampleCommandTests(TestCase):
         )
         self.assertNotIn(
             repository,
-            list(Repository.objects.authorized(
+            list(Repository.objects.permitted(
                 team_user, _permission('repository', EXCLUDED_CODENAME),
             )),
         )
@@ -178,7 +178,7 @@ class SeedExampleCommandTests(TestCase):
         )
         self.assertNotIn(
             repository,
-            list(Repository.objects.authorized(outsider, read)),
+            list(Repository.objects.permitted(outsider, read)),
         )
         self.assertFalse(direct.teams.exists())
         self.assertFalse(
@@ -225,7 +225,7 @@ class SeedExampleCommandTests(TestCase):
             'gh_permissions.%s' % ISSUE_TRIAGE_CODENAME, sibling,
         ))
         self.assertEqual(
-            set(Issue.objects.authorized(direct, triage)),
+            set(Issue.objects.permitted(direct, triage)),
             {assigned, leaf},
         )
         self.assertEqual(
@@ -241,7 +241,7 @@ class SeedExampleCommandTests(TestCase):
             'gh_permissions.%s' % ISSUE_TRIAGE_CODENAME, leaf,
         ))
         self.assertNotIn(
-            leaf, Issue.objects.authorized(superuser, triage),
+            leaf, Issue.objects.permitted(superuser, triage),
         )
         self.assertEqual(
             IssuePermissions.objects.get(
@@ -260,13 +260,13 @@ class SeedExampleCommandTests(TestCase):
         self.assertTrue(owner.is_staff)
         self.assertFalse(owner.is_superuser)
         self.assertEqual(
-            set(Organization.objects.authorized(owner, manage)),
+            set(Organization.objects.permitted(owner, manage)),
             {organization, owner.personal_organization},
         )
         for username in (DIRECT_USERNAME, TEAM_USERNAME, OUTSIDER_USERNAME):
             user = users[username]
             self.assertEqual(
-                set(Organization.objects.authorized(user, manage)),
+                set(Organization.objects.permitted(user, manage)),
                 {user.personal_organization},
             )
             self.assertFalse(
@@ -274,12 +274,12 @@ class SeedExampleCommandTests(TestCase):
             )
         superuser = users[SUPERUSER_USERNAME]
         self.assertEqual(
-            set(Organization.objects.authorized(superuser, manage)),
+            set(Organization.objects.permitted(superuser, manage)),
             {superuser.personal_organization},
         )
         self.assertNotIn(
             organization,
-            set(Organization.objects.authorized(superuser, manage)),
+            set(Organization.objects.permitted(superuser, manage)),
         )
         self.assertTrue(
             owner.has_perm('gh_permissions.manage_organization', organization)
@@ -382,7 +382,7 @@ class SeedExampleCommandTests(TestCase):
         read = _permission('repository', 'read_repository')
         self.assertNotIn(
             other_repo,
-            list(Repository.objects.authorized(users[TEAM_USERNAME], read)),
+            list(Repository.objects.permitted(users[TEAM_USERNAME], read)),
         )
         super_request = _request_for(users[SUPERUSER_USERNAME])
         visible = set(

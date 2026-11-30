@@ -16,7 +16,7 @@ The reusable scope mixin is unchanged. `OrganizationOwnerPermission`
 is gone. An `OrganizationOwnership` row is the owner grant, and
 startup registers it with no condition. Every actor, including a
 superuser, therefore sees
-`Organization.objects.authorized(user, manage_organization)`, which is
+`Organization.objects.permitted(user, manage_organization)`, which is
 the organizations they own. A team member with no ownership row is
 outside that queryset. A superuser does not skip the scope. Conventional
 organization create, rename, and delete call `gh_permissions.services`
@@ -46,7 +46,7 @@ should decide those.
 
 `gh_permissions/admin.py` is the GH adapter. It resolves the
 Organization-scoped `auth.Permission` `manage_organization`, returns
-`Organization.objects.authorized(request.user, permission)`, declares
+`Organization.objects.permitted(request.user, permission)`, declares
 each model's path and add/change flags, and registers the concrete
 admins. Scope checks stay on the mixin. Each concrete admin calls
 the domain service for an authorization-bearing write instead of
@@ -115,7 +115,7 @@ The hooks stay for the same reasons as before:
 
 | Hook | Why it stays |
 | --- | --- |
-| `get_queryset` | Every actor, including a superuser, is filtered to `Organization.objects.authorized`. That queryset is the organizations where the user has an ownership row. |
+| `get_queryset` | Every actor, including a superuser, is filtered to `Organization.objects.permitted`. That queryset is the organizations where the user has an ownership row. |
 | `has_add_permission` | Add has no object. `scope_allows_add` is false on `OrganizationAdmin` and on `OrganizationOwnershipAdmin`. |
 | `has_change_permission` / `has_delete_permission` | With no object, the flags are the whole answer. An object delete still requires `_in_scope`, including when `scope_allows_delete` is false. |
 | `formfield_for_foreignkey` / `formfield_for_manytomany` | Related choices come from the related admin's scoped queryset when that admin is scoped. `RepositoryCollaborator.permissions` points at `auth.Permission`, which is not scoped. |

@@ -11,7 +11,7 @@ This tree is `django-trusts-gh-permissions==0.1.0.dev0` against the
 final core library floor `django-trusts>=1.0.0.dev3,<2`
 ([django-trusts#112](https://github.com/django-trusts/django-trusts/pull/112)
 merge `11058641b533e0f8489598e0b1f5cbe5d42a81db`). Pair CI, `requirements.txt`, and `scripts/django-trusts.pin` point at
-django-trusts #379 `e19f2fdb0b9bf281c72b3baedae9948d1b7c7bfc` so the
+django-trusts #379 `c8ed43e81ba356fa0c40a0bc6bee3f003a70b1e9` so the
 exact-pin jobs see the lockfile names. #378 is repinned after #379
 lands on dev. The previous pin `a23d2adc22afaf12c423f2dc1ca43c43b586f50f`
 (#371 and #372) replaced the `along=` reset field with a path condition. gh-permissions registers
@@ -60,7 +60,7 @@ together; collaborator create, update, delete, and permission-bundle
 replacement; team-repository grant create, update, and delete; and
 team delete. Each call is one `transaction.atomic`. It
 `select_for_update`s the persisted organization before
-`Organization.objects.authorized(..., manage_organization)` and before
+`Organization.objects.permitted(..., manage_organization)` and before
 the mutation. Submitted instances are not evidence: the functions
 resolve primary keys inside that transaction. An update authorizes the
 stored organization and any replacement organization. A team-repository
@@ -182,7 +182,7 @@ reset the unpublished GH schema: `Account` became `AUTH_USER_MODEL`,
 `PermissionBundle` flattened to `Team.allowed_operations`, grant rows
 were renamed to `UserRepositoryPermission` /
 `TeamRepositoryPermission`, unused `Organization.members` was removed,
-and listings use stock `AuthorizedManager`. App label stays
+and listings use stock `PermittedManager`. App label stays
 `gh_permissions`; `0001_initial` was regenerated for a clean-database
 reset.
 
@@ -219,7 +219,7 @@ Public relations used to authorize: `user.teams`,
 `team.allowed_operations`, `repository.organization`, and
 `collaborator.permissions`, plus `issue.parent` and
 `issue_triage_grant.permissions`. Callers pass `AUTH_USER_MODEL` and
-`auth.Permission` **instances**. `Repository.objects.authorized` takes
+`auth.Permission` **instances**. `Repository.objects.permitted` takes
 the permission instance. `has_perm` and `permitted` accept
 `gh_permissions.read_repository` (and the write and admin codenames)
 as the string alias.
@@ -234,7 +234,7 @@ and `&`. Literal Python `in` is unsupported. There is no aggregate
 
 `GhAuthorizationBackend` is a mixin-only registry host
 (`TrustModelBackendMixin` + `BaseBackend`). It is **not**
-`TrustModelBackend`. `Repository.objects.authorized` takes an
+`TrustModelBackend`. `Repository.objects.permitted` takes an
 `auth.Permission` instance. `has_perm` takes the permission string.
 The permitted-user adapters accept that instance or its Django
 permission string.
@@ -341,7 +341,7 @@ Counted as physical lines in this tree (generated `0001_initial` is listed with 
 | Registry host | `backends.py` | Mixin-only `AUTHENTICATION_BACKENDS` path; object-level `auth.Permission` codenames come from the mixin |
 | Ready contribution | `apps.py` | Checks the canonical backend, then owner-group seed on `post_migrate` |
 | Admin scope plumbing | `_admin_scope.py` | Private stock-admin mixin. No GH model nouns and no registry or compiler calls |
-| GH admin adapter | `admin.py` | `manage_organization` lookup, `Organization.objects.authorized`, path declarations, alignment |
+| GH admin adapter | `admin.py` | `manage_organization` lookup, `Organization.objects.permitted`, path declarations, alignment |
 | Framework glue copied locally | **0** | Core owns validation, correlated `EXISTS`, `.authorized` control flow, checks |
 
 Package version is **0.1.0.dev0**.

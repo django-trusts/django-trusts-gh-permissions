@@ -54,7 +54,7 @@ class GhFailClosedTest(GhFixtureMixin, TestCase):
             ),
         )
         self.assertEqual(
-            list(Organization.objects.authorized(self.member, self.read)),
+            list(Organization.objects.permitted(self.member, self.read)),
             [],
         )
 

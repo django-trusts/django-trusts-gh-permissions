@@ -111,7 +111,7 @@ class SubIssueAlongAuthorizationTest(TestCase):
         self.assertFalse(self.bob.has_perm(_TRIAGE, self.leaf))
         self.assertFalse(self.inactive.has_perm(_TRIAGE, self.leaf))
 
-        authorized = set(Issue.objects.authorized(self.alice, self.triage))
+        authorized = set(Issue.objects.permitted(self.alice, self.triage))
         self.assertEqual(authorized, {self.assigned, self.leaf})
         reverse = set(self.leaf.get_permitted_users(self.triage))
         via_user_manager = set(
@@ -283,12 +283,12 @@ class SubIssueResetInheritanceTest(TestCase):
     def _assert_reaches(self, indexes):
         reached = {self.chain[index] for index in indexes}
         permitted = set(
-            PermittedQuerySet(model=Issue).permitted(self.triage, self.user)
+            PermittedQuerySet(model=Issue).permitted(self.user, self.triage)
         )
         permitted_code = set(
-            PermittedQuerySet(model=Issue).permitted(_TRIAGE, self.user)
+            PermittedQuerySet(model=Issue).permitted(self.user, _TRIAGE)
         )
-        authorized = set(Issue.objects.authorized(self.user, self.triage))
+        authorized = set(Issue.objects.permitted(self.user, self.triage))
         self.assertEqual(permitted, reached)
         self.assertEqual(permitted_code, reached)
         self.assertEqual(authorized, reached)
@@ -374,7 +374,7 @@ class SubIssueResetInheritanceTest(TestCase):
         reached = set(nodes[:4])
         self.assertEqual(
             set(PermittedQuerySet(model=Issue).permitted(
-                self.triage, self.user,
+                self.user, self.triage,
             )),
             reached,
         )

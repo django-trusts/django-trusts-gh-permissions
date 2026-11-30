@@ -109,7 +109,7 @@ class RepositoryDelegationTest(TestCase):
         self.assertIs(delegate.has_perm(code, repository), expected)
         self.assertEqual(
             repository in set(
-                Repository.objects.authorized(delegate, permission)
+                Repository.objects.permitted(delegate, permission)
             ),
             expected,
         )
