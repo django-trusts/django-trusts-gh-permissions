@@ -10,12 +10,11 @@ points at `README.md`, not this file.
 This tree is `django-trusts-gh-permissions==0.1.0.dev0` against the
 final core library floor `django-trusts>=1.0.0.dev3,<2`
 ([django-trusts#112](https://github.com/django-trusts/django-trusts/pull/112)
-merge `11058641b533e0f8489598e0b1f5cbe5d42a81db`). Pair CI,
-`requirements.txt`, and `scripts/django-trusts.pin` point at
-[django-trusts#371](https://github.com/django-trusts/django-trusts/pull/371)
-and [#372](https://github.com/django-trusts/django-trusts/pull/372),
-merged on dev at `a23d2adc22afaf12c423f2dc1ca43c43b586f50f`. That commit
-replaces the `along=` reset field with a path condition. gh-permissions registers
+merge `11058641b533e0f8489598e0b1f5cbe5d42a81db`). Pair CI, `requirements.txt`, and `scripts/django-trusts.pin` point at
+django-trusts #379 `e19f2fdb0b9bf281c72b3baedae9948d1b7c7bfc` so the
+exact-pin jobs see the lockfile names. #378 is repinned after #379
+lands on dev. The previous pin `a23d2adc22afaf12c423f2dc1ca43c43b586f50f`
+(#371 and #372) replaced the `along=` reset field with a path condition. gh-permissions registers
 no user override. An active superuser
 is included in a reverse permitted-user set only with a real grant,
 and does not skip `manage_organization` or the admin scope filter.

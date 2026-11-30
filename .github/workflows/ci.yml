@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 env:
-  # Core path conditions (django-trusts dev a23d2adc, #371 and #372).
-  COMPANION_KERNEL_SHA: a23d2adc22afaf12c423f2dc1ca43c43b586f50f
+  # django-trusts #379 head. #378 is repinned after #379 lands on dev.
+  COMPANION_KERNEL_SHA: e19f2fdb0b9bf281c72b3baedae9948d1b7c7bfc
 
 jobs:
   tests:
@@ -57,7 +57,7 @@ jobs:
           python - <<'PY'
         from pathlib import Path
         pin = Path('scripts/django-trusts.pin').read_text()
-        assert 'a23d2adc22afaf12c423f2dc1ca43c43b586f50f' in pin, pin
+        assert 'e19f2fdb0b9bf281c72b3baedae9948d1b7c7bfc' in pin, pin
         PY
         fi
         python -c "import django; assert django.VERSION[:2] == (6, 1), django.VERSION"
@@ -107,8 +107,8 @@ jobs:
     - name: Exact companion checkout
       run: |
         if [ "${TRUSTS_FOLLOW_CORE:-}" != "1" ]; then
-          test "${COMPANION_KERNEL_SHA}" = "a23d2adc22afaf12c423f2dc1ca43c43b586f50f"
-          test "$(git -C .deps/django-trusts rev-parse HEAD)" = "a23d2adc22afaf12c423f2dc1ca43c43b586f50f"
+          test "${COMPANION_KERNEL_SHA}" = "e19f2fdb0b9bf281c72b3baedae9948d1b7c7bfc"
+          test "$(git -C .deps/django-trusts rev-parse HEAD)" = "e19f2fdb0b9bf281c72b3baedae9948d1b7c7bfc"
         fi
         python -m pip install --upgrade pip
         python -m pip install "Django>=6.1,<6.2" coverage
