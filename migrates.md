@@ -768,7 +768,7 @@ The shared owner group contains `manage_organization` (content type
 `OrganizationOwnership` registrations read that whole group. For an
 owner, `has_perm("gh_permissions.read_repository", organization)` and
 `has_perm("gh_permissions.manage_organization", repository)` were
-`True`. Enumeration, `.authorized()`, and the reverse user inquiry
+`True`. Enumeration, `.authorized()`, and the reverse user check
 included the crossed permission. A collaborator or team grant that
 stored `manage_organization` against a repository granted that
 permission on the repository.

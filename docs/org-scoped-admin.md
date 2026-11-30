@@ -172,7 +172,7 @@ organization is not itself a reason to refuse, because it would be
 deleted with the user.
 
 `manage_organization` on a stored organization is the management
-inquiry. `read_repository`, `write_repository`, and
+check. `read_repository`, `write_repository`, and
 `admin_repository` are the repository grants being edited. A
 misaligned team grant is still rejected by the model form, and the
 delete service refuses it as well, including for a superuser.

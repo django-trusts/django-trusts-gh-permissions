@@ -1,6 +1,6 @@
 """An active superuser has no free pass in gh-permissions.
 
-Core's checked-user override is not registered. Reverse inquiries,
+Core's checked-user override is not registered. Reverse checks,
 object ``has_perm``, permission enumeration, ``.authorized``, the
 relationship services, and the scoped admin follow the same grants as
 any other user. Django's own ``User.has_perm`` and stock

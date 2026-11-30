@@ -1,4 +1,4 @@
-"""Reverse inquiry agrees with has_perm and with content listings.
+"""Reverse query agrees with has_perm and with content listings.
 
 ``.permitted(user, permission)`` accepts an ``auth.Permission`` instance
 or a Django permission string. The example user manager supplies

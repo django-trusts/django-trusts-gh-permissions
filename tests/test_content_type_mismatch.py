@@ -250,7 +250,7 @@ class OwnerContentTypeMatrixTest(TestCase):
             list(Organization.objects.permitted(root, self.read)),
             [],
         )
-        # No superuser override is registered, so the reverse inquiry
+        # No superuser override is registered, so the reverse query
         # does not add an active superuser. The crossed pair stays empty.
         permitted = set(User.objects.permitted(self.organization, _READ))
         self.assertNotIn(root, permitted)

@@ -11,7 +11,7 @@ This tree is `django-trusts-gh-permissions==0.1.0.dev0` against the
 final core library floor `django-trusts>=1.0.0.dev3,<2`
 ([django-trusts#112](https://github.com/django-trusts/django-trusts/pull/112)
 merge `11058641b533e0f8489598e0b1f5cbe5d42a81db`). Pair CI, `requirements.txt`, and `scripts/django-trusts.pin` point at
-django-trusts #379 `c8ed43e81ba356fa0c40a0bc6bee3f003a70b1e9` so the
+django-trusts #379 `2fc5955ebed59cfbc431f502f4bb7280d2399c92` so the
 exact-pin jobs see the lockfile names. #378 is repinned after #379
 lands on dev. The previous pin `a23d2adc22afaf12c423f2dc1ca43c43b586f50f`
 (#371 and #372) replaced the `along=` reset field with a path condition. gh-permissions registers
@@ -28,7 +28,7 @@ enforcement #269, and terminal permission collections #264.
 [#46](https://github.com/django-trusts/django-trusts-gh-permissions/issues/46)
 is the consumer acceptance proof: `IssuePermissions` applies `triage_issue`
 at one issue and its sub-issues through a relative eight-edge ceiling. Reverse
-inquiry on a descendant returns its active assignees. A parent, sibling, unrelated
+check on a descendant returns its active assignees. A parent, sibling, unrelated
 tree, and depth nine are denied. Re-parenting moves effective authority. This
 is an example policy and does not claim GitHub's repository-level triage role
 natively inherits through sub-issues.
@@ -69,9 +69,9 @@ organization to be the same row, on the stored pair and on any
 replacement. `QuerySet.create` still does not call `clean`, so the
 service performs that comparison itself. Missing, duplicate,
 cross-organization, and undefined shapes raise before any write. An
-active superuser used to skip only the inquiry. That skip is gone:
+active superuser used to skip only the check. That skip is gone:
 the actor needs `manage_organization`, superuser or not. A persisted
-inactive actor is denied before the inquiry, including an inactive
+inactive actor is denied before the check, including an inactive
 owner and an inactive superuser who already owns the organization.
 Existence and same-organization checks still apply. `.authorized`
 does not gain a row for a superuser who has no ownership row.
@@ -92,7 +92,7 @@ personal organization is deleted with the user, so it is not one of
 those survivors. An active superuser may not add the first owner of
 an organization that has none, and may not remove the last one.
 A persisted inactive actor is still denied before the ownership
-inquiry.
+check.
 
 `move_team_organization` and `move_repository_organization` lock the
 stored row and both organizations, then refuse. A move would re-scope

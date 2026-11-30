@@ -117,7 +117,7 @@ false inherits. True cuts grants inherited from ancestors at that issue
 and below it. A grant on that issue still applies.
 
 Forward authorization answers whether one user may triage one issue.
-Reverse inquiry answers who may triage a selected issue:
+Reverse query answers who may triage a selected issue:
 
 ```python
 user.has_perm("gh_permissions.triage_issue", issue)
@@ -128,7 +128,7 @@ issue.get_permitted_users(triage_permission)
 
 Removing the permission from the assignment, or deleting the assignment,
 revokes both directions immediately. The Trusts lockfile records the same
-bounded recursive SQL for forward and reverse inquiries.
+bounded recursive SQL for forward and reverse queries.
 
 Re-parenting changes effective authority immediately because the assignment
 follows persisted issue identity and the current parent edges. This is a
@@ -148,11 +148,11 @@ that authority.
 An active superuser needs that same ownership row. The superuser
 flag is not a grant, and this package does not register a superuser
 override. A persisted inactive actor is denied before the ownership
-inquiry, including an inactive owner and an inactive superuser who
+check, including an inactive owner and an inactive superuser who
 already owns the organization. The same calls still require every
 parent row to exist, and a team repository grant still has to stay
 inside one organization. A superuser with no ownership row does not
-appear in `.authorized` or in the permitted-user inquiries.
+appear in `.authorized` or in the permitted-user queries.
 
 The functions are:
 
@@ -203,7 +203,7 @@ organization keeps the row, so the sole owner may be handed to someone
 else. Moving or deleting the last row is refused. An organization
 with no owner cannot gain its first owner through these calls,
 including when the actor is an active superuser. A persisted inactive
-actor is denied before the ownership inquiry.
+actor is denied before the ownership check.
 
 `delete_user` omits the user's personal organization from that check
 because the personal organization is deleted in the same transaction
@@ -416,7 +416,7 @@ in production.
 
 | Username | Development-only password | What it proves |
 | --- | --- | --- |
-| `example-superuser` | `example-superuser-dev-only` | Application superuser. `authorized` and the permitted-user inquiries list persisted grants only. Django's own `User.has_perm` still returns true for an active superuser; this package's backend does not, unless the superuser has a grant. |
+| `example-superuser` | `example-superuser-dev-only` | Application superuser. `authorized` and the permitted-user queries list persisted grants only. Django's own `User.has_perm` still returns true for an active superuser; this package's backend does not, unless the superuser has a grant. |
 | `example-owner` | `example-owner-dev-only` | Staff owner. `OrganizationOwnership` grants `manage_organization` on that organization and `read_repository`, `write_repository`, and `admin_repository` on its repositories. A repository permission on the organization, or `manage_organization` on a repository, is denied. Django model permissions cover those rows, so this account can log in to stock admin and sees only its personal organization and the conventional organizations it owns. |
 | `example-direct` | `example-direct-dev-only` | One `RepositoryCollaborator` on `shared-repo` with `read_repository` and `write_repository`, plus sub-issue triage authority at issue `#101`. |
 | `example-team` | `example-team-dev-only` | Member of team `readers`. `read_repository` on `shared-repo` through membership, the team ceiling, and the team grant. |
@@ -435,7 +435,7 @@ and the team path, so those paths can be compared on one repository.
 The same repository has issue `#100` with children `#101` and `#103`, and
 `#101` has child `#102`. `example-direct` receives `triage_issue` at `#101`,
 so `#101` and `#102` are permitted while parent `#100` and sibling `#103` are
-denied. Reverse inquiry on `#102` returns `example-direct` among ordinary
+denied. Reverse query on `#102` returns `example-direct` among ordinary
 users.
 
 Repeat the default seed with an explicit name:

@@ -15,13 +15,13 @@ The relationship functions take an actor. Each one runs in one
 ``delete_repository`` locks the stored repository and that
 repository's organization, then deletes. Collaborator rows and team
 grants cascade only after that authorization.
-The inquiry is ``Organization.objects.permitted`` on that locked row.
+The check is ``Organization.objects.permitted`` on that locked row.
 It reads stored ``OrganizationOwnership`` rows. A submitted instance,
 a new ownership row, or a permission bundle is not that evidence.
 
 The actor needs ``manage_organization`` on each locked organization.
 An active superuser is held to that same ownership row; the flag is
-not a grant. A persisted inactive actor is denied before the inquiry,
+not a grant. A persisted inactive actor is denied before the check,
 whether or not an ownership row exists. Missing parents, duplicate
 targets, and a team grant whose team and repository organizations
 differ still fail. ``.permitted`` and these writes follow the same
@@ -555,7 +555,7 @@ def add_organization_owner(actor, organization_id, user_id):
 
     This is the supported ``OrganizationOwnership`` create and the
     supported ``Organization.owners`` add. The new row is not the
-    inquiry, including when ``user_id`` is the actor.
+    check, including when ``user_id`` is the actor.
     """
     organization_pk = _require_pk(organization_id, 'organization')
     user_pk = _require_pk(user_id, 'user')
@@ -987,7 +987,7 @@ def update_organization_ownership(
     The stored organization is locked and authorized before a
     replacement organization is loaded. That replacement is authorized
     on its own stored row. The ownership row being saved is not the
-    inquiry. Reassigning the user leaves the row on the same
+    check. Reassigning the user leaves the row on the same
     organization, so the sole owner may be replaced. Moving the row
     off a conventional organization is refused when no other owner
     would remain. An active superuser needs the same
