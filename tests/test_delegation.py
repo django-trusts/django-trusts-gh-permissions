@@ -17,7 +17,7 @@ from gh_permissions.models import (
     TeamRepositoryPermission,
 )
 from gh_permissions.services import ensure_owner_group
-from tests.fixtures import policy_sql_text, repository_permission
+from tests.fixtures import lockfile_text, repository_permission
 
 
 _READ = 'gh_permissions.read_repository'
@@ -109,7 +109,7 @@ class RepositoryDelegationTest(TestCase):
         self.assertIs(delegate.has_perm(code, repository), expected)
         self.assertEqual(
             repository in set(
-                Repository.objects.authorized(delegate, permission)
+                Repository.objects.permitted(delegate, permission)
             ),
             expected,
         )
@@ -386,8 +386,8 @@ class RepositoryDelegationTest(TestCase):
         self.sponsor.save(update_fields=('is_active',))
         self._assert_all_projections(False)
 
-    def test_policy_lock_shows_left_requirements_and_ordinary_inner_union(self):
-        document = yaml.safe_load(policy_sql_text())
+    def test_lockfile_shows_left_requirements_and_ordinary_inner_union(self):
+        document = yaml.safe_load(lockfile_text())
         repository = next(
             content
             for content in document['backends'][0]['contents']
@@ -487,5 +487,5 @@ class RepositoryDelegationTest(TestCase):
                 self.assertIn('approved_organization_id', sql)
                 self.assertIn('sponsor_ownership_id', sql)
 
-        with open(settings.TRUSTS_POLICY_LOCKFILE, 'rb') as lockfile:
-            self.assertEqual(lockfile.read(), policy_sql_text().encode())
+        with open(settings.TRUSTS_LOCKFILE, 'rb') as lockfile:
+            self.assertEqual(lockfile.read(), lockfile_text().encode())

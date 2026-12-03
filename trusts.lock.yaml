@@ -79,7 +79,7 @@ backends:
                 FROM `example_user` `U0`
                 WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                     AND ((%s)
-                      OR (`U0`.`is_active` = %s)
+                      OR `U0`.`is_active` = %s
                   )
                 )
                 LIMIT 1
@@ -131,11 +131,10 @@ backends:
                       AND `V2`.`model` = (`trusts_bind`.`model`)
                       AND `V4`.`user_id` = (`trusts_bind`.`user_id`)
                       AND `V6`.`permission_id` = (`V0`.`operation_id`)
-                      AND (`V3`.`organization_id` = (
-                        SELECT `h0`.`organization_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        WHERE `h0`.`id` = `V0`.`repository_id`
-                      )
+                      AND `V3`.`organization_id` = (
+                      SELECT `h0`.`organization_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      WHERE `h0`.`id` = `V0`.`repository_id`
                     )
                       AND `V0`.`repository_id` = (`gh_permissions_repository`.`id`)
                   )
@@ -185,20 +184,18 @@ backends:
                       ORDER BY `U1`.`app_label` ASC, `U1`.`model` ASC, `U0`.`codename` ASC
                       LIMIT 1
                     )
-                      AND ((
-                        SELECT `h1`.`personal_user_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        JOIN `gh_permissions_organization` AS `h1` ON `h1`.`id` = `h0`.`organization_id`
-                        WHERE `h0`.`id` = `W0`.`repository_id`
-                      ) = `W0`.`sponsor_id`
-                    )
+                      AND (
+                      SELECT `h1`.`personal_user_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      JOIN `gh_permissions_organization` AS `h1` ON `h1`.`id` = `h0`.`organization_id`
+                      WHERE `h0`.`id` = `W0`.`repository_id`
+                    ) = `W0`.`sponsor_id`
                       AND ((%s)
-                        OR ((
-                          SELECT `h0`.`is_active`
-                          FROM `example_user` AS `h0`
-                          WHERE `h0`.`id` = `W0`.`sponsor_id`
-                        ) = %s
-                      )
+                        OR (
+                        SELECT `h0`.`is_active`
+                        FROM `example_user` AS `h0`
+                        WHERE `h0`.`id` = `W0`.`sponsor_id`
+                      ) = %s
                     )
                       AND ( EXISTS (
                         SELECT 1 AS `a`
@@ -248,11 +245,10 @@ backends:
                             AND `V0`.`repository_id` = (`W0`.`repository_id`)
                             AND `V5`.`user_id` = (`W0`.`sponsor_id`)
                             AND `V7`.`permission_id` = (`V0`.`operation_id`)
-                            AND (`V4`.`organization_id` = (
-                              SELECT `h0`.`organization_id`
-                              FROM `gh_permissions_repository` AS `h0`
-                              WHERE `h0`.`id` = `V0`.`repository_id`
-                            )
+                            AND `V4`.`organization_id` = (
+                            SELECT `h0`.`organization_id`
+                            FROM `gh_permissions_repository` AS `h0`
+                            WHERE `h0`.`id` = `V0`.`repository_id`
                           )
                         )
                         LIMIT 1
@@ -307,7 +303,7 @@ backends:
                       LIMIT 1
                     )
                       AND ((%s)
-                        OR (`W2`.`is_active` = %s)
+                        OR `W2`.`is_active` = %s
                     )
                       AND ( EXISTS (
                         SELECT 1 AS `a`
@@ -357,11 +353,10 @@ backends:
                             AND `V0`.`repository_id` = (`W4`.`id`)
                             AND `V5`.`user_id` = (`W0`.`sponsor_id`)
                             AND `V7`.`permission_id` = (`V0`.`operation_id`)
-                            AND (`V4`.`organization_id` = (
-                              SELECT `h0`.`organization_id`
-                              FROM `gh_permissions_repository` AS `h0`
-                              WHERE `h0`.`id` = `V0`.`repository_id`
-                            )
+                            AND `V4`.`organization_id` = (
+                            SELECT `h0`.`organization_id`
+                            FROM `gh_permissions_repository` AS `h0`
+                            WHERE `h0`.`id` = `V0`.`repository_id`
                           )
                         )
                         LIMIT 1
@@ -413,25 +408,22 @@ backends:
                       ORDER BY `U1`.`app_label` ASC, `U1`.`model` ASC, `U0`.`codename` ASC
                       LIMIT 1
                     )
-                      AND (`W5`.`organization_id` = (
-                        SELECT `h0`.`organization_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        WHERE `h0`.`id` = `W0`.`repository_id`
-                      )
+                      AND `W5`.`organization_id` = (
+                      SELECT `h0`.`organization_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      WHERE `h0`.`id` = `W0`.`repository_id`
                     )
-                      AND (`W0`.`approved_organization_id` = (
-                        SELECT `h0`.`organization_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        WHERE `h0`.`id` = `W0`.`repository_id`
-                      )
+                      AND `W0`.`approved_organization_id` = (
+                      SELECT `h0`.`organization_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      WHERE `h0`.`id` = `W0`.`repository_id`
                     )
                       AND ((%s)
-                        OR ((
-                          SELECT `h0`.`is_active`
-                          FROM `example_user` AS `h0`
-                          WHERE `h0`.`id` = `W5`.`user_id`
-                        ) = %s
-                      )
+                        OR (
+                        SELECT `h0`.`is_active`
+                        FROM `example_user` AS `h0`
+                        WHERE `h0`.`id` = `W5`.`user_id`
+                      ) = %s
                     )
                       AND ( EXISTS (
                         SELECT 1 AS `a`
@@ -481,11 +473,10 @@ backends:
                             AND `V0`.`repository_id` = (`W0`.`repository_id`)
                             AND `V5`.`user_id` = (`W5`.`user_id`)
                             AND `V7`.`permission_id` = (`V0`.`operation_id`)
-                            AND (`V4`.`organization_id` = (
-                              SELECT `h0`.`organization_id`
-                              FROM `gh_permissions_repository` AS `h0`
-                              WHERE `h0`.`id` = `V0`.`repository_id`
-                            )
+                            AND `V4`.`organization_id` = (
+                            SELECT `h0`.`organization_id`
+                            FROM `gh_permissions_repository` AS `h0`
+                            WHERE `h0`.`id` = `V0`.`repository_id`
                           )
                         )
                         LIMIT 1
@@ -533,7 +524,7 @@ backends:
                 FROM `example_user` `U0`
                 WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                     AND ((%s)
-                      OR (`U0`.`is_active` = %s)
+                      OR `U0`.`is_active` = %s
                   )
                 )
                 LIMIT 1
@@ -585,11 +576,10 @@ backends:
                       AND `V2`.`model` = (`trusts_bind`.`model`)
                       AND `V4`.`user_id` = (`trusts_bind`.`user_id`)
                       AND `V6`.`permission_id` = (`V0`.`operation_id`)
-                      AND (`V3`.`organization_id` = (
-                        SELECT `h0`.`organization_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        WHERE `h0`.`id` = `V0`.`repository_id`
-                      )
+                      AND `V3`.`organization_id` = (
+                      SELECT `h0`.`organization_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      WHERE `h0`.`id` = `V0`.`repository_id`
                     )
                       AND `V0`.`repository_id` = (`gh_permissions_repository`.`id`)
                   )
@@ -639,20 +629,18 @@ backends:
                       ORDER BY `U1`.`app_label` ASC, `U1`.`model` ASC, `U0`.`codename` ASC
                       LIMIT 1
                     )
-                      AND ((
-                        SELECT `h1`.`personal_user_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        JOIN `gh_permissions_organization` AS `h1` ON `h1`.`id` = `h0`.`organization_id`
-                        WHERE `h0`.`id` = `W0`.`repository_id`
-                      ) = `W0`.`sponsor_id`
-                    )
+                      AND (
+                      SELECT `h1`.`personal_user_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      JOIN `gh_permissions_organization` AS `h1` ON `h1`.`id` = `h0`.`organization_id`
+                      WHERE `h0`.`id` = `W0`.`repository_id`
+                    ) = `W0`.`sponsor_id`
                       AND ((%s)
-                        OR ((
-                          SELECT `h0`.`is_active`
-                          FROM `example_user` AS `h0`
-                          WHERE `h0`.`id` = `W0`.`sponsor_id`
-                        ) = %s
-                      )
+                        OR (
+                        SELECT `h0`.`is_active`
+                        FROM `example_user` AS `h0`
+                        WHERE `h0`.`id` = `W0`.`sponsor_id`
+                      ) = %s
                     )
                       AND ( EXISTS (
                         SELECT 1 AS `a`
@@ -702,11 +690,10 @@ backends:
                             AND `V0`.`repository_id` = (`W0`.`repository_id`)
                             AND `V5`.`user_id` = (`W0`.`sponsor_id`)
                             AND `V7`.`permission_id` = (`V0`.`operation_id`)
-                            AND (`V4`.`organization_id` = (
-                              SELECT `h0`.`organization_id`
-                              FROM `gh_permissions_repository` AS `h0`
-                              WHERE `h0`.`id` = `V0`.`repository_id`
-                            )
+                            AND `V4`.`organization_id` = (
+                            SELECT `h0`.`organization_id`
+                            FROM `gh_permissions_repository` AS `h0`
+                            WHERE `h0`.`id` = `V0`.`repository_id`
                           )
                         )
                         LIMIT 1
@@ -761,7 +748,7 @@ backends:
                       LIMIT 1
                     )
                       AND ((%s)
-                        OR (`W2`.`is_active` = %s)
+                        OR `W2`.`is_active` = %s
                     )
                       AND ( EXISTS (
                         SELECT 1 AS `a`
@@ -811,11 +798,10 @@ backends:
                             AND `V0`.`repository_id` = (`W4`.`id`)
                             AND `V5`.`user_id` = (`W0`.`sponsor_id`)
                             AND `V7`.`permission_id` = (`V0`.`operation_id`)
-                            AND (`V4`.`organization_id` = (
-                              SELECT `h0`.`organization_id`
-                              FROM `gh_permissions_repository` AS `h0`
-                              WHERE `h0`.`id` = `V0`.`repository_id`
-                            )
+                            AND `V4`.`organization_id` = (
+                            SELECT `h0`.`organization_id`
+                            FROM `gh_permissions_repository` AS `h0`
+                            WHERE `h0`.`id` = `V0`.`repository_id`
                           )
                         )
                         LIMIT 1
@@ -867,25 +853,22 @@ backends:
                       ORDER BY `U1`.`app_label` ASC, `U1`.`model` ASC, `U0`.`codename` ASC
                       LIMIT 1
                     )
-                      AND (`W5`.`organization_id` = (
-                        SELECT `h0`.`organization_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        WHERE `h0`.`id` = `W0`.`repository_id`
-                      )
+                      AND `W5`.`organization_id` = (
+                      SELECT `h0`.`organization_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      WHERE `h0`.`id` = `W0`.`repository_id`
                     )
-                      AND (`W0`.`approved_organization_id` = (
-                        SELECT `h0`.`organization_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        WHERE `h0`.`id` = `W0`.`repository_id`
-                      )
+                      AND `W0`.`approved_organization_id` = (
+                      SELECT `h0`.`organization_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      WHERE `h0`.`id` = `W0`.`repository_id`
                     )
                       AND ((%s)
-                        OR ((
-                          SELECT `h0`.`is_active`
-                          FROM `example_user` AS `h0`
-                          WHERE `h0`.`id` = `W5`.`user_id`
-                        ) = %s
-                      )
+                        OR (
+                        SELECT `h0`.`is_active`
+                        FROM `example_user` AS `h0`
+                        WHERE `h0`.`id` = `W5`.`user_id`
+                      ) = %s
                     )
                       AND ( EXISTS (
                         SELECT 1 AS `a`
@@ -935,11 +918,10 @@ backends:
                             AND `V0`.`repository_id` = (`W0`.`repository_id`)
                             AND `V5`.`user_id` = (`W5`.`user_id`)
                             AND `V7`.`permission_id` = (`V0`.`operation_id`)
-                            AND (`V4`.`organization_id` = (
-                              SELECT `h0`.`organization_id`
-                              FROM `gh_permissions_repository` AS `h0`
-                              WHERE `h0`.`id` = `V0`.`repository_id`
-                            )
+                            AND `V4`.`organization_id` = (
+                            SELECT `h0`.`organization_id`
+                            FROM `gh_permissions_repository` AS `h0`
+                            WHERE `h0`.`id` = `V0`.`repository_id`
                           )
                         )
                         LIMIT 1
@@ -999,7 +981,7 @@ backends:
                         FROM `example_user` `U0`
                         WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                             AND ((%s)
-                              OR (`U0`.`is_active` = %s)
+                              OR `U0`.`is_active` = %s
                           )
                         )
                         LIMIT 1
@@ -1031,11 +1013,10 @@ backends:
                               AND `U2`.`model` = (`trusts_bind`.`model`)
                               AND `U4`.`user_id` = (`trusts_bind`.`user_id`)
                               AND `U6`.`permission_id` = (`U0`.`operation_id`)
-                              AND (`U3`.`organization_id` = (
-                                SELECT `h0`.`organization_id`
-                                FROM `gh_permissions_repository` AS `h0`
-                                WHERE `h0`.`id` = `U0`.`repository_id`
-                              )
+                              AND `U3`.`organization_id` = (
+                              SELECT `h0`.`organization_id`
+                              FROM `gh_permissions_repository` AS `h0`
+                              WHERE `h0`.`id` = `U0`.`repository_id`
                             )
                               AND `U0`.`repository_id` = (`W0`.`id`)
                           )
@@ -1065,20 +1046,18 @@ backends:
                           WHERE (`V0`.`delegate_id` = (`trusts_bind`.`user_id`)
                               AND `V0`.`repository_id` = (`W0`.`id`)
                               AND `V3`.`permission_id` = (`auth_permission`.`id`)
-                              AND ((
-                                SELECT `h1`.`personal_user_id`
-                                FROM `gh_permissions_repository` AS `h0`
-                                JOIN `gh_permissions_organization` AS `h1` ON `h1`.`id` = `h0`.`organization_id`
-                                WHERE `h0`.`id` = `V0`.`repository_id`
-                              ) = `V0`.`sponsor_id`
-                            )
+                              AND (
+                              SELECT `h1`.`personal_user_id`
+                              FROM `gh_permissions_repository` AS `h0`
+                              JOIN `gh_permissions_organization` AS `h1` ON `h1`.`id` = `h0`.`organization_id`
+                              WHERE `h0`.`id` = `V0`.`repository_id`
+                            ) = `V0`.`sponsor_id`
                               AND ((%s)
-                                OR ((
-                                  SELECT `h0`.`is_active`
-                                  FROM `example_user` AS `h0`
-                                  WHERE `h0`.`id` = `V0`.`sponsor_id`
-                                ) = %s
-                              )
+                                OR (
+                                SELECT `h0`.`is_active`
+                                FROM `example_user` AS `h0`
+                                WHERE `h0`.`id` = `V0`.`sponsor_id`
+                              ) = %s
                             )
                               AND ( EXISTS (
                                 SELECT 1 AS `a`
@@ -1108,11 +1087,10 @@ backends:
                                     AND `U0`.`repository_id` = (`V0`.`repository_id`)
                                     AND `U5`.`user_id` = (`V0`.`sponsor_id`)
                                     AND `U7`.`permission_id` = (`U0`.`operation_id`)
-                                    AND (`U4`.`organization_id` = (
-                                      SELECT `h0`.`organization_id`
-                                      FROM `gh_permissions_repository` AS `h0`
-                                      WHERE `h0`.`id` = `U0`.`repository_id`
-                                    )
+                                    AND `U4`.`organization_id` = (
+                                    SELECT `h0`.`organization_id`
+                                    FROM `gh_permissions_repository` AS `h0`
+                                    WHERE `h0`.`id` = `U0`.`repository_id`
                                   )
                                 )
                                 LIMIT 1
@@ -1147,7 +1125,7 @@ backends:
                               AND `V4`.`id` = (`W0`.`id`)
                               AND `V5`.`permission_id` = (`auth_permission`.`id`)
                               AND ((%s)
-                                OR (`V2`.`is_active` = %s)
+                                OR `V2`.`is_active` = %s
                             )
                               AND ( EXISTS (
                                 SELECT 1 AS `a`
@@ -1177,11 +1155,10 @@ backends:
                                     AND `U0`.`repository_id` = (`V4`.`id`)
                                     AND `U5`.`user_id` = (`V0`.`sponsor_id`)
                                     AND `U7`.`permission_id` = (`U0`.`operation_id`)
-                                    AND (`U4`.`organization_id` = (
-                                      SELECT `h0`.`organization_id`
-                                      FROM `gh_permissions_repository` AS `h0`
-                                      WHERE `h0`.`id` = `U0`.`repository_id`
-                                    )
+                                    AND `U4`.`organization_id` = (
+                                    SELECT `h0`.`organization_id`
+                                    FROM `gh_permissions_repository` AS `h0`
+                                    WHERE `h0`.`id` = `U0`.`repository_id`
                                   )
                                 )
                                 LIMIT 1
@@ -1213,25 +1190,22 @@ backends:
                           WHERE (`V0`.`delegate_id` = (`trusts_bind`.`user_id`)
                               AND `V0`.`repository_id` = (`W0`.`id`)
                               AND `V3`.`permission_id` = (`auth_permission`.`id`)
-                              AND (`V5`.`organization_id` = (
-                                SELECT `h0`.`organization_id`
-                                FROM `gh_permissions_repository` AS `h0`
-                                WHERE `h0`.`id` = `V0`.`repository_id`
-                              )
+                              AND `V5`.`organization_id` = (
+                              SELECT `h0`.`organization_id`
+                              FROM `gh_permissions_repository` AS `h0`
+                              WHERE `h0`.`id` = `V0`.`repository_id`
                             )
-                              AND (`V0`.`approved_organization_id` = (
-                                SELECT `h0`.`organization_id`
-                                FROM `gh_permissions_repository` AS `h0`
-                                WHERE `h0`.`id` = `V0`.`repository_id`
-                              )
+                              AND `V0`.`approved_organization_id` = (
+                              SELECT `h0`.`organization_id`
+                              FROM `gh_permissions_repository` AS `h0`
+                              WHERE `h0`.`id` = `V0`.`repository_id`
                             )
                               AND ((%s)
-                                OR ((
-                                  SELECT `h0`.`is_active`
-                                  FROM `example_user` AS `h0`
-                                  WHERE `h0`.`id` = `V5`.`user_id`
-                                ) = %s
-                              )
+                                OR (
+                                SELECT `h0`.`is_active`
+                                FROM `example_user` AS `h0`
+                                WHERE `h0`.`id` = `V5`.`user_id`
+                              ) = %s
                             )
                               AND ( EXISTS (
                                 SELECT 1 AS `a`
@@ -1261,11 +1235,10 @@ backends:
                                     AND `U0`.`repository_id` = (`V0`.`repository_id`)
                                     AND `U5`.`user_id` = (`V5`.`user_id`)
                                     AND `U7`.`permission_id` = (`U0`.`operation_id`)
-                                    AND (`U4`.`organization_id` = (
-                                      SELECT `h0`.`organization_id`
-                                      FROM `gh_permissions_repository` AS `h0`
-                                      WHERE `h0`.`id` = `U0`.`repository_id`
-                                    )
+                                    AND `U4`.`organization_id` = (
+                                    SELECT `h0`.`organization_id`
+                                    FROM `gh_permissions_repository` AS `h0`
+                                    WHERE `h0`.`id` = `U0`.`repository_id`
                                   )
                                 )
                                 LIMIT 1
@@ -1301,7 +1274,7 @@ backends:
               SELECT %s AS `content_id`, %s AS `content_pk`, %s AS `app_label`, %s AS `model`
             ) `trusts_bind`
             WHERE (((%s)
-                  OR (`example_user`.`is_active` = %s)
+                  OR `example_user`.`is_active` = %s
               )
                 AND ( EXISTS (
                   SELECT 1 AS `a`
@@ -1350,11 +1323,10 @@ backends:
                       AND `V2`.`model` = (`trusts_bind`.`model`)
                       AND `V0`.`repository_id` = (`trusts_bind`.`content_id`)
                       AND `V5`.`permission_id` = (`V0`.`operation_id`)
-                      AND (`V4`.`organization_id` = (
-                        SELECT `h0`.`organization_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        WHERE `h0`.`id` = `V0`.`repository_id`
-                      )
+                      AND `V4`.`organization_id` = (
+                      SELECT `h0`.`organization_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      WHERE `h0`.`id` = `V0`.`repository_id`
                     )
                       AND `V7`.`user_id` = (`example_user`.`id`)
                   )
@@ -1404,20 +1376,18 @@ backends:
                       ORDER BY `U1`.`app_label` ASC, `U1`.`model` ASC, `U0`.`codename` ASC
                       LIMIT 1
                     )
-                      AND ((
-                        SELECT `h1`.`personal_user_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        JOIN `gh_permissions_organization` AS `h1` ON `h1`.`id` = `h0`.`organization_id`
-                        WHERE `h0`.`id` = `W0`.`repository_id`
-                      ) = `W0`.`sponsor_id`
-                    )
+                      AND (
+                      SELECT `h1`.`personal_user_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      JOIN `gh_permissions_organization` AS `h1` ON `h1`.`id` = `h0`.`organization_id`
+                      WHERE `h0`.`id` = `W0`.`repository_id`
+                    ) = `W0`.`sponsor_id`
                       AND ((%s)
-                        OR ((
-                          SELECT `h0`.`is_active`
-                          FROM `example_user` AS `h0`
-                          WHERE `h0`.`id` = `W0`.`sponsor_id`
-                        ) = %s
-                      )
+                        OR (
+                        SELECT `h0`.`is_active`
+                        FROM `example_user` AS `h0`
+                        WHERE `h0`.`id` = `W0`.`sponsor_id`
+                      ) = %s
                     )
                       AND ( EXISTS (
                         SELECT 1 AS `a`
@@ -1467,11 +1437,10 @@ backends:
                             AND `V0`.`repository_id` = (`W0`.`repository_id`)
                             AND `V5`.`user_id` = (`W0`.`sponsor_id`)
                             AND `V7`.`permission_id` = (`V0`.`operation_id`)
-                            AND (`V4`.`organization_id` = (
-                              SELECT `h0`.`organization_id`
-                              FROM `gh_permissions_repository` AS `h0`
-                              WHERE `h0`.`id` = `V0`.`repository_id`
-                            )
+                            AND `V4`.`organization_id` = (
+                            SELECT `h0`.`organization_id`
+                            FROM `gh_permissions_repository` AS `h0`
+                            WHERE `h0`.`id` = `V0`.`repository_id`
                           )
                         )
                         LIMIT 1
@@ -1526,7 +1495,7 @@ backends:
                       LIMIT 1
                     )
                       AND ((%s)
-                        OR (`W2`.`is_active` = %s)
+                        OR `W2`.`is_active` = %s
                     )
                       AND ( EXISTS (
                         SELECT 1 AS `a`
@@ -1576,11 +1545,10 @@ backends:
                             AND `V0`.`repository_id` = (`W4`.`id`)
                             AND `V5`.`user_id` = (`W0`.`sponsor_id`)
                             AND `V7`.`permission_id` = (`V0`.`operation_id`)
-                            AND (`V4`.`organization_id` = (
-                              SELECT `h0`.`organization_id`
-                              FROM `gh_permissions_repository` AS `h0`
-                              WHERE `h0`.`id` = `V0`.`repository_id`
-                            )
+                            AND `V4`.`organization_id` = (
+                            SELECT `h0`.`organization_id`
+                            FROM `gh_permissions_repository` AS `h0`
+                            WHERE `h0`.`id` = `V0`.`repository_id`
                           )
                         )
                         LIMIT 1
@@ -1632,25 +1600,22 @@ backends:
                       ORDER BY `U1`.`app_label` ASC, `U1`.`model` ASC, `U0`.`codename` ASC
                       LIMIT 1
                     )
-                      AND (`W5`.`organization_id` = (
-                        SELECT `h0`.`organization_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        WHERE `h0`.`id` = `W0`.`repository_id`
-                      )
+                      AND `W5`.`organization_id` = (
+                      SELECT `h0`.`organization_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      WHERE `h0`.`id` = `W0`.`repository_id`
                     )
-                      AND (`W0`.`approved_organization_id` = (
-                        SELECT `h0`.`organization_id`
-                        FROM `gh_permissions_repository` AS `h0`
-                        WHERE `h0`.`id` = `W0`.`repository_id`
-                      )
+                      AND `W0`.`approved_organization_id` = (
+                      SELECT `h0`.`organization_id`
+                      FROM `gh_permissions_repository` AS `h0`
+                      WHERE `h0`.`id` = `W0`.`repository_id`
                     )
                       AND ((%s)
-                        OR ((
-                          SELECT `h0`.`is_active`
-                          FROM `example_user` AS `h0`
-                          WHERE `h0`.`id` = `W5`.`user_id`
-                        ) = %s
-                      )
+                        OR (
+                        SELECT `h0`.`is_active`
+                        FROM `example_user` AS `h0`
+                        WHERE `h0`.`id` = `W5`.`user_id`
+                      ) = %s
                     )
                       AND ( EXISTS (
                         SELECT 1 AS `a`
@@ -1700,11 +1665,10 @@ backends:
                             AND `V0`.`repository_id` = (`W0`.`repository_id`)
                             AND `V5`.`user_id` = (`W5`.`user_id`)
                             AND `V7`.`permission_id` = (`V0`.`operation_id`)
-                            AND (`V4`.`organization_id` = (
-                              SELECT `h0`.`organization_id`
-                              FROM `gh_permissions_repository` AS `h0`
-                              WHERE `h0`.`id` = `V0`.`repository_id`
-                            )
+                            AND `V4`.`organization_id` = (
+                            SELECT `h0`.`organization_id`
+                            FROM `gh_permissions_repository` AS `h0`
+                            WHERE `h0`.`id` = `V0`.`repository_id`
                           )
                         )
                         LIMIT 1
@@ -1753,7 +1717,7 @@ backends:
                   FROM `example_user` `U0`
                   WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                       AND ((%s)
-                        OR (`U0`.`is_active` = %s)
+                        OR `U0`.`is_active` = %s
                     )
                   )
                   LIMIT 1
@@ -1784,7 +1748,7 @@ backends:
                         AND `V3`.`id` = (`gh_permissions_organization`.`id`)
                         AND `V4`.`permission_id` = (`trusts_bind`.`permission_id`)
                         AND ((%s)
-                          OR (`V2`.`is_active` = %s)
+                          OR `V2`.`is_active` = %s
                       )
                       AND EXISTS (
                         SELECT 1 AS `a`
@@ -1827,7 +1791,7 @@ backends:
                 FROM `example_user` `U0`
                 WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                     AND ((%s)
-                      OR (`U0`.`is_active` = %s)
+                      OR `U0`.`is_active` = %s
                   )
                 )
                 LIMIT 1
@@ -1872,7 +1836,7 @@ backends:
                 FROM `example_user` `U0`
                 WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                     AND ((%s)
-                      OR (`U0`.`is_active` = %s)
+                      OR `U0`.`is_active` = %s
                   )
                 )
                 LIMIT 1
@@ -1929,7 +1893,7 @@ backends:
                         FROM `example_user` `U0`
                         WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                             AND ((%s)
-                              OR (`U0`.`is_active` = %s)
+                              OR `U0`.`is_active` = %s
                           )
                         )
                         LIMIT 1
@@ -1962,7 +1926,7 @@ backends:
               SELECT %s AS `content_id`, %s AS `app_label`, %s AS `model`
             ) `trusts_bind`
             WHERE (((%s)
-                  OR (`example_user`.`is_active` = %s)
+                  OR `example_user`.`is_active` = %s
               )
               AND EXISTS (
                 SELECT 1 AS `a`
@@ -2018,7 +1982,7 @@ backends:
                 FROM `example_user` `U0`
                 WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                     AND ((%s)
-                      OR (`U0`.`is_active` = %s)
+                      OR `U0`.`is_active` = %s
                   )
                 )
                 LIMIT 1
@@ -2053,8 +2017,8 @@ backends:
                   SELECT `child`.`id`, `g`.`depth` + 1
                   FROM `gen` AS `g`
                   JOIN `gh_permissions_issue` AS `child` ON `child`.`parent_id` = `g`.`ident`
-                    AND (((`child`.`reset_inheritance` = %s))
-                      OR (CASE WHEN ((1=1)) THEN (`child`.`reset_inheritance` IS NULL) ELSE NULL END)
+                    AND (`child`.`reset_inheritance` = %s
+                      OR `child`.`reset_inheritance` IS NULL
                   )
                   WHERE `g`.`depth` < `trusts_bind`.`along_bound`
                     AND `child`.`id` IS NOT NULL
@@ -2078,7 +2042,7 @@ backends:
                 FROM `example_user` `U0`
                 WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                     AND ((%s)
-                      OR (`U0`.`is_active` = %s)
+                      OR `U0`.`is_active` = %s
                   )
                 )
                 LIMIT 1
@@ -2113,8 +2077,8 @@ backends:
                   SELECT `child`.`id`, `g`.`depth` + 1
                   FROM `gen` AS `g`
                   JOIN `gh_permissions_issue` AS `child` ON `child`.`parent_id` = `g`.`ident`
-                    AND (((`child`.`reset_inheritance` = %s))
-                      OR (CASE WHEN ((1=1)) THEN (`child`.`reset_inheritance` IS NULL) ELSE NULL END)
+                    AND (`child`.`reset_inheritance` = %s
+                      OR `child`.`reset_inheritance` IS NULL
                   )
                   WHERE `g`.`depth` < `trusts_bind`.`along_bound`
                     AND `child`.`id` IS NOT NULL
@@ -2150,7 +2114,7 @@ backends:
                         FROM `example_user` `U0`
                         WHERE (`U0`.`id` = (`trusts_bind`.`user_id`)
                             AND ((%s)
-                              OR (`U0`.`is_active` = %s)
+                              OR `U0`.`is_active` = %s
                           )
                         )
                         LIMIT 1
@@ -2175,8 +2139,8 @@ backends:
                           SELECT `child`.`id`, `g`.`depth` + 1
                           FROM `gen` AS `g`
                           JOIN `gh_permissions_issue` AS `child` ON `child`.`parent_id` = `g`.`ident`
-                            AND (((`child`.`reset_inheritance` = %s))
-                              OR (CASE WHEN ((1=1)) THEN (`child`.`reset_inheritance` IS NULL) ELSE NULL END)
+                            AND (`child`.`reset_inheritance` = %s
+                              OR `child`.`reset_inheritance` IS NULL
                           )
                           WHERE `g`.`depth` < `trusts_bind`.`along_bound`
                             AND `child`.`id` IS NOT NULL
@@ -2198,7 +2162,7 @@ backends:
               SELECT %s AS `content_id`, %s AS `along_bound`, %s AS `app_label`, %s AS `model`, %s AS `along_match`
             ) `trusts_bind`
             WHERE (((%s)
-                  OR (`example_user`.`is_active` = %s)
+                  OR `example_user`.`is_active` = %s
               )
               AND EXISTS (
                 SELECT 1 AS `a`
@@ -2232,8 +2196,8 @@ backends:
                       SELECT `cur`.`parent_id`, `g`.`depth` + 1
                       FROM `gen` AS `g`
                       JOIN `gh_permissions_issue` AS `cur` ON `cur`.`id` = `g`.`ident`
-                        AND (((`cur`.`reset_inheritance` = %s))
-                          OR (CASE WHEN ((1=1)) THEN (`cur`.`reset_inheritance` IS NULL) ELSE NULL END)
+                        AND (`cur`.`reset_inheritance` = %s
+                          OR `cur`.`reset_inheritance` IS NULL
                       )
                       WHERE `g`.`depth` < `trusts_bind`.`along_bound`
                         AND `cur`.`parent_id` IS NOT NULL

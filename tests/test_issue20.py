@@ -135,7 +135,7 @@ class GhPermissionStringEnumerationTest(GhFixtureMixin, TestCase):
         )
         self.assertEqual(
             list(
-                Repository.objects.authorized(self.member, self.read)
+                Repository.objects.permitted(self.member, self.read)
                 .order_by('pk')
             ),
             [self.repo_a],

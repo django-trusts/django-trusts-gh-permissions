@@ -223,7 +223,7 @@ class OrgScopedAdminContractTests(SimpleTestCase):
         self.assertNotIn('RunPython', text)
         self.assertNotIn('owned_organizations', text)
         admin_source = (ROOT / 'gh_permissions' / 'admin.py').read_text()
-        self.assertIn('Organization.objects.authorized', admin_source)
+        self.assertIn('Organization.objects.permitted', admin_source)
         self.assertIn('create_organization', admin_source)
         self.assertIn('rename_organization', admin_source)
         self.assertIn('delete_organization', admin_source)

@@ -15,7 +15,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from trusts.apps import TrustsConfigMixin
-from trusts.backends import policy_document
+from trusts.backends import build_lockfile
 from trusts.errors import TrustsConfigurationError
 from gh_permissions.apps import CANONICAL_BACKEND, GhPermissionsConfig, gh_config
 from gh_permissions.backends import GhAuthorizationBackend
@@ -41,10 +41,10 @@ class Issue6OwnerProofs(SimpleTestCase):
         self.assertNotIn('trusts', names)
         self.assertNotIn('trusts.apps', names)
 
-    def test_policy_document_names_the_gh_config(self):
-        direct = GhAuthorizationBackend().policy_document()
-        project = policy_document()
-        named = policy_document(
+    def test_build_lockfile_names_the_gh_config(self):
+        direct = GhAuthorizationBackend().build_lockfile()
+        project = build_lockfile()
+        named = build_lockfile(
             backend='gh_permissions.backends.GhAuthorizationBackend',
         )
         self.assertEqual(direct, project)
@@ -77,10 +77,10 @@ class Issue6OwnerProofs(SimpleTestCase):
         self.assertIn(CANONICAL_BACKEND, str(ctx.exception))
 
     def test_register_after_the_catalog_is_built_raises(self):
-        before = GhAuthorizationBackend().policy_document()
+        before = GhAuthorizationBackend().build_lockfile()
         config = apps.get_app_config('gh_permissions')
         GhPermissionsConfig.ready(config)
-        self.assertEqual(GhAuthorizationBackend().policy_document(), before)
+        self.assertEqual(GhAuthorizationBackend().build_lockfile(), before)
         with self.assertRaises(TrustsConfigurationError) as caught:
             GhAuthorizationBackend().get_registry().register(
                 trust=RepositoryCollaborator,
@@ -89,7 +89,7 @@ class Issue6OwnerProofs(SimpleTestCase):
                 content='repository',
             )
         self.assertIn('frozen', str(caught.exception))
-        self.assertEqual(GhAuthorizationBackend().policy_document(), before)
+        self.assertEqual(GhAuthorizationBackend().build_lockfile(), before)
 
 
 class Issue6AuthorizationProofs(TestCase):
@@ -105,7 +105,7 @@ class Issue6AuthorizationProofs(TestCase):
         )
         collaboration.permissions.add(write)
 
-        listed = list(Repository.objects.authorized(user, write))
+        listed = list(Repository.objects.permitted(user, write))
         self.assertIn(repo, listed)
         self.assertTrue(
             GhAuthorizationBackend().has_perm(

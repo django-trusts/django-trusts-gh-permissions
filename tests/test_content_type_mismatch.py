@@ -15,8 +15,8 @@ from django.http import HttpRequest
 from django.test import TestCase
 import yaml
 
-from trusts.decorators import authorization_required
-from trusts.models import AuthorizedQuerySet
+from trusts.decorators import permission_required
+from trusts.models import PermittedQuerySet
 
 from gh_permissions.backends import GhAuthorizationBackend
 from gh_permissions.models import (
@@ -32,7 +32,7 @@ from gh_permissions.services import create_organization, create_user
 from tests.fixtures import (
     guard_ok,
     permission_code,
-    policy_sql_text,
+    lockfile_text,
     repository_permission,
 )
 
@@ -46,10 +46,10 @@ _REPO_CODES = {
 }
 
 
-_org_manage = authorization_required(Organization, _MANAGE)(guard_ok)
-_org_read = authorization_required(Organization, _READ)(guard_ok)
-_repo_read = authorization_required(Repository, _READ)(guard_ok)
-_repo_manage = authorization_required(Repository, _MANAGE)(guard_ok)
+_org_manage = permission_required(Organization, _MANAGE)(guard_ok)
+_org_read = permission_required(Organization, _READ)(guard_ok)
+_repo_read = permission_required(Repository, _READ)(guard_ok)
+_repo_manage = permission_required(Repository, _MANAGE)(guard_ok)
 
 
 def _permission(model, codename):
@@ -142,35 +142,35 @@ class OwnerContentTypeMatrixTest(TestCase):
         User = get_user_model()
         self.assertIn(
             self.organization,
-            set(Organization.objects.authorized(self.owner, self.manage)),
+            set(Organization.objects.permitted(self.owner, self.manage)),
         )
         self.assertEqual(
-            list(Organization.objects.authorized(self.owner, self.read)),
+            list(Organization.objects.permitted(self.owner, self.read)),
             [],
         )
         self.assertEqual(
-            list(Repository.objects.authorized(self.owner, self.read)),
+            list(Repository.objects.permitted(self.owner, self.read)),
             [self.repository],
         )
         self.assertEqual(
-            list(Repository.objects.authorized(self.owner, self.manage)),
+            list(Repository.objects.permitted(self.owner, self.manage)),
             [],
         )
         self.assertEqual(
-            list(AuthorizedQuerySet.authorized(
+            list(PermittedQuerySet.permitted(
                 Team.objects.all(), self.owner, self.manage,
             )),
             [],
         )
         self.assertEqual(
-            list(AuthorizedQuerySet.authorized(
+            list(PermittedQuerySet.permitted(
                 Alias.objects.all(), self.owner, self.read,
             )),
             [],
         )
         self.assertNotIn(
             self.foreign,
-            set(Organization.objects.authorized(self.owner, self.manage)),
+            set(Organization.objects.permitted(self.owner, self.manage)),
         )
         self.assertFalse(
             self.owner.has_perm(_MANAGE, self.foreign),
@@ -225,7 +225,7 @@ class OwnerContentTypeMatrixTest(TestCase):
         )
         self.assertFalse(hasattr(self.organization, 'get_permitted_users'))
 
-    def test_authorization_required_denies_the_crossed_pair(self):
+    def test_permission_required_denies_the_crossed_pair(self):
         self.assertEqual(
             _org_manage(_request(self.owner), pk=self.organization.pk), 'ok',
         )
@@ -247,17 +247,17 @@ class OwnerContentTypeMatrixTest(TestCase):
             self.assertTrue(root.has_perm(_READ, self.organization))
         self.assertNotIn(_READ, root.get_all_permissions(self.organization))
         self.assertEqual(
-            list(Organization.objects.authorized(root, self.read)),
+            list(Organization.objects.permitted(root, self.read)),
             [],
         )
-        # No superuser override is registered, so the reverse inquiry
+        # No superuser override is registered, so the reverse query
         # does not add an active superuser. The crossed pair stays empty.
         permitted = set(User.objects.permitted(self.organization, _READ))
         self.assertNotIn(root, permitted)
         self.assertNotIn(self.owner, permitted)
 
-    def test_policy_sql_requires_the_protected_models_content_type(self):
-        document = yaml.safe_load(policy_sql_text())
+    def test_lockfile_requires_the_protected_models_content_type(self):
+        document = yaml.safe_load(lockfile_text())
         contents = document['backends'][0]['contents']
         seen = set()
         for content in contents:
@@ -307,11 +307,11 @@ class StoredManagePermissionOnRepositoryTest(TestCase):
         self.assertFalse(collaborator.has_perm(_MANAGE, repository))
         self.assertFalse(member.has_perm(_MANAGE, repository))
         self.assertEqual(
-            list(Repository.objects.authorized(collaborator, manage)),
+            list(Repository.objects.permitted(collaborator, manage)),
             [],
         )
         self.assertEqual(
-            list(Repository.objects.authorized(member, manage)),
+            list(Repository.objects.permitted(member, manage)),
             [],
         )
         self.assertNotIn(_MANAGE, collaborator.get_all_permissions(repository))

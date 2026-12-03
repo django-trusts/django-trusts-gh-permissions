@@ -1,6 +1,6 @@
 """GH adapter for organization-scoped stock admin.
 
-Scope rows come from ``Organization.objects.authorized(user,
+Scope rows come from ``Organization.objects.permitted(user,
 manage_organization)``. An ``OrganizationOwnership`` row is what
 puts that organization in the queryset. Conventional organization
 create, rename, and delete call the domain services.
@@ -158,7 +158,7 @@ class OrgScopedAdmin(AuthorizedScopeAdminMixin, admin.ModelAdmin):
             )
         except Permission.DoesNotExist:
             return Organization.objects.none()
-        return Organization.objects.authorized(request.user, permission)
+        return Organization.objects.permitted(request.user, permission)
 
 
 class ConventionalOrganizationForm(forms.ModelForm):

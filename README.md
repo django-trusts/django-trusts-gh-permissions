@@ -117,18 +117,18 @@ false inherits. True cuts grants inherited from ancestors at that issue
 and below it. A grant on that issue still applies.
 
 Forward authorization answers whether one user may triage one issue.
-Reverse inquiry answers who may triage a selected issue:
+Reverse query answers who may triage a selected issue:
 
 ```python
 user.has_perm("gh_permissions.triage_issue", issue)
-Issue.objects.authorized(user, triage_permission)
+Issue.objects.permitted(user, triage_permission)
 User.objects.permitted(issue, triage_permission)
 issue.get_permitted_users(triage_permission)
 ```
 
 Removing the permission from the assignment, or deleting the assignment,
-revokes both directions immediately. The policy lock records the same
-bounded recursive SQL for forward and reverse inquiries.
+revokes both directions immediately. The Trusts lockfile records the same
+bounded recursive SQL for forward and reverse queries.
 
 Re-parenting changes effective authority immediately because the assignment
 follows persisted issue identity and the current parent edges. This is a
@@ -148,11 +148,11 @@ that authority.
 An active superuser needs that same ownership row. The superuser
 flag is not a grant, and this package does not register a superuser
 override. A persisted inactive actor is denied before the ownership
-inquiry, including an inactive owner and an inactive superuser who
+check, including an inactive owner and an inactive superuser who
 already owns the organization. The same calls still require every
 parent row to exist, and a team repository grant still has to stay
 inside one organization. A superuser with no ownership row does not
-appear in `.authorized` or in the permitted-user inquiries.
+appear in `.authorized` or in the permitted-user queries.
 
 The functions are:
 
@@ -203,7 +203,7 @@ organization keeps the row, so the sole owner may be handed to someone
 else. Moving or deleting the last row is refused. An organization
 with no owner cannot gain its first owner through these calls,
 including when the actor is an active superuser. A persisted inactive
-actor is denied before the ownership inquiry.
+actor is denied before the ownership check.
 
 `delete_user` omits the user's personal organization from that check
 because the personal organization is deleted in the same transaction
@@ -305,9 +305,8 @@ A `permission=` registration does not contribute to
 Object decisions and authorized listings share the same compiled
 policy. The permission row is `auth.Permission`. Codename shape is
 `gh_permissions.read_repository` and `gh_permissions.write_repository`
-(and `gh_permissions.admin_repository`). `Repository.objects.authorized`
-takes that permission instance. `has_perm` and `permitted` also accept
-the Django permission string as the alias.
+(and `gh_permissions.admin_repository`). `Repository.objects.permitted`
+takes that permission instance or the Django permission string.
 
 ```python
 from example.models import User
@@ -317,13 +316,13 @@ from gh_permissions.models import Repository
 GhAuthorizationBackend().has_perm(
     user, 'gh_permissions.read_repository', repository,
 )
-Repository.objects.authorized(user, operation)
+Repository.objects.permitted(user, operation)
 user.has_perm('gh_permissions.read_repository', repository)
 User.objects.permitted(repository, 'gh_permissions.read_repository')
 repository.get_permitted_users('gh_permissions.read_repository')
 ```
 
-`Repository.objects` is the stock core `AuthorizedManager`.
+`Repository.objects` is the stock core `PermittedManager`.
 `Repository` mixes in `PermittedUsersMixin`. With the example user
 manager, the same rows are `User.objects.permitted(repository, perm)`.
 
@@ -357,7 +356,7 @@ permission grants only on an object whose content type matches
 grant. The repository codenames are the grants on that organization's
 repositories. `read_repository` on an organization, and
 `manage_organization` on a repository, are denials.
-`Organization.objects.authorized(user, manage_organization)` is the
+`Organization.objects.permitted(user, manage_organization)` is the
 organizations that user owns. The org-owner admin adapter uses that
 queryset. Conventional organization create, rename, and delete in
 admin call the domain services. User create, rename, and delete call
@@ -417,7 +416,7 @@ in production.
 
 | Username | Development-only password | What it proves |
 | --- | --- | --- |
-| `example-superuser` | `example-superuser-dev-only` | Application superuser. `authorized` and the permitted-user inquiries list persisted grants only. Django's own `User.has_perm` still returns true for an active superuser; this package's backend does not, unless the superuser has a grant. |
+| `example-superuser` | `example-superuser-dev-only` | Application superuser. `authorized` and the permitted-user queries list persisted grants only. Django's own `User.has_perm` still returns true for an active superuser; this package's backend does not, unless the superuser has a grant. |
 | `example-owner` | `example-owner-dev-only` | Staff owner. `OrganizationOwnership` grants `manage_organization` on that organization and `read_repository`, `write_repository`, and `admin_repository` on its repositories. A repository permission on the organization, or `manage_organization` on a repository, is denied. Django model permissions cover those rows, so this account can log in to stock admin and sees only its personal organization and the conventional organizations it owns. |
 | `example-direct` | `example-direct-dev-only` | One `RepositoryCollaborator` on `shared-repo` with `read_repository` and `write_repository`, plus sub-issue triage authority at issue `#101`. |
 | `example-team` | `example-team-dev-only` | Member of team `readers`. `read_repository` on `shared-repo` through membership, the team ceiling, and the team grant. |
@@ -436,7 +435,7 @@ and the team path, so those paths can be compared on one repository.
 The same repository has issue `#100` with children `#101` and `#103`, and
 `#101` has child `#102`. `example-direct` receives `triage_issue` at `#101`,
 so `#101` and `#102` are permitted while parent `#100` and sibling `#103` are
-denied. Reverse inquiry on `#102` returns `example-direct` among ordinary
+denied. Reverse query on `#102` returns `example-direct` among ordinary
 users.
 
 Repeat the default seed with an explicit name:

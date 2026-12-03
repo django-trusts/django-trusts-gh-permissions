@@ -134,15 +134,15 @@ def main() -> int:
     if not isinstance(owner, TrustsConfigMixin):
         raise SystemExit('GhPermissionsConfig does not own a Trusts catalog')
 
-    document = GhAuthorizationBackend().policy_document()
+    document = GhAuthorizationBackend().build_lockfile()
     if document.get('schema_version') != 1:
         raise SystemExit(
-            'GH policy document schema is %r' % document.get('schema_version')
+            'GH lockfile schema is %r' % document.get('schema_version')
         )
     backends = document['backends']
     paths = [row['path'] for row in backends]
     if paths != ['gh_permissions.apps.GhPermissionsConfig']:
-        raise SystemExit('GH policy document backends are %r' % paths)
+        raise SystemExit('GH lockfile backends are %r' % paths)
     contents = backends[0]['contents']
 
     def _roots(key):

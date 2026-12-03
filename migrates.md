@@ -768,7 +768,7 @@ The shared owner group contains `manage_organization` (content type
 `OrganizationOwnership` registrations read that whole group. For an
 owner, `has_perm("gh_permissions.read_repository", organization)` and
 `has_perm("gh_permissions.manage_organization", repository)` were
-`True`. Enumeration, `.authorized()`, and the reverse user inquiry
+`True`. Enumeration, `.authorized()`, and the reverse user check
 included the crossed permission. A collaborator or team grant that
 stored `manage_organization` against a repository granted that
 permission on the repository.
@@ -780,7 +780,7 @@ be the protected object's own content identity. `has_perm` is the
 permission string. Those crossed pairs are `False` or empty on
 `has_perm`, `get_all_permissions`, `.authorized()`,
 `User.objects.permitted`, `repository.get_permitted_users`, and
-`authorization_required`. Same-model grants stay:
+`permission_required`. Same-model grants stay:
 `manage_organization` on an owned organization, and the repository
 codenames on that organization's repositories. `Team` and `Alias` have
 no content-terminal registration and stay the ordinary no-plan denial.
@@ -789,8 +789,8 @@ before the backend runs, and `User.objects.permitted` ORs that same
 rule. Enumeration and `.authorized()` do not. An ordinary owner is
 absent from the crossed reverse result.
 
-This repository does not commit `trusts-policy.lock.yaml`. Rendered
-policy SQL for each `auth.Permission` content gains constant parameters
+This repository commits `trusts.lock.yaml`. The lockfile
+for each `auth.Permission` content gains constant parameters
 for `gh_permissions` and the protected model's name. There is no GH
 migration.
 

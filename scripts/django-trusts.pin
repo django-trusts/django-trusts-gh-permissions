@@ -1,6 +1,5 @@
 # Reviewed django-trusts commit required by this GH tree.
-# Paired with django-trusts dev a23d2adc (path conditions, #371 and #372).
-# Request-time caller input fails closed.
-# gh-permissions registers no user override. Never pin django-trusts-zero.
+# Paired with django-trusts dev merge of #379.
+# Never pin django-trusts-zero.
 # Do not float past this commit.
-ref=a23d2adc22afaf12c423f2dc1ca43c43b586f50f
+ref=ba3f927ade65904b38039331e1225da8eb4e8696
