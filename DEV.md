@@ -11,9 +11,8 @@ This tree is `django-trusts-gh-permissions==0.1.0.dev0` against the
 final core library floor `django-trusts>=1.0.0.dev3,<2`
 ([django-trusts#112](https://github.com/django-trusts/django-trusts/pull/112)
 merge `11058641b533e0f8489598e0b1f5cbe5d42a81db`). Pair CI, `requirements.txt`, and `scripts/django-trusts.pin` point at
-django-trusts #379 `2fc5955ebed59cfbc431f502f4bb7280d2399c92` so the
-exact-pin jobs see the lockfile names. #378 is repinned after #379
-lands on dev. The previous pin `a23d2adc22afaf12c423f2dc1ca43c43b586f50f`
+django-trusts dev `ba3f927ade65904b38039331e1225da8eb4e8696` (#379) so the
+exact-pin jobs see the lockfile names. The previous pin `a23d2adc22afaf12c423f2dc1ca43c43b586f50f`
 (#371 and #372) replaced the `along=` reset field with a path condition. gh-permissions registers
 no user override. An active superuser
 is included in a reverse permitted-user set only with a real grant,

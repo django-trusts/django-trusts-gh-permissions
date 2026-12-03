@@ -1,5 +1,5 @@
 # Reviewed django-trusts commit required by this GH tree.
-# Paired with django-trusts #379 so exact-pin jobs see the lockfile names.
-# #378 is repinned after #379 lands. Never pin django-trusts-zero.
+# Paired with django-trusts dev merge of #379.
+# Never pin django-trusts-zero.
 # Do not float past this commit.
-ref=2fc5955ebed59cfbc431f502f4bb7280d2399c92
+ref=ba3f927ade65904b38039331e1225da8eb4e8696
