@@ -4,14 +4,14 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 
-# The committed trusts-policy.lock.yaml is the MySQL 8.4 deployment
-# rendering. SQLite runs set TRUSTS_POLICY_LOCKFILE to their own
+# The committed trusts.lock.yaml is the MySQL 8.4 deployment
+# rendering. SQLite runs set TRUSTS_LOCKFILE to their own
 # rendering so trusts.E009 and the byte comparison still apply there.
-_lock_override = os.environ.get('TRUSTS_POLICY_LOCKFILE')
+_lock_override = os.environ.get('TRUSTS_LOCKFILE')
 if _lock_override:
-    TRUSTS_POLICY_LOCKFILE = Path(_lock_override)
+    TRUSTS_LOCKFILE = Path(_lock_override)
 else:
-    TRUSTS_POLICY_LOCKFILE = BASE_DIR / 'trusts-policy.lock.yaml'
+    TRUSTS_LOCKFILE = BASE_DIR / 'trusts.lock.yaml'
 
 SECRET_KEY = 'gh-permissions-tests-not-for-production'
 USE_TZ = True

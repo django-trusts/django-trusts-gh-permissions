@@ -950,7 +950,7 @@ class OrgScopedAdminRequestTests(TestCase):
     def test_owner_grant_row_gates_admin_and_matches_authorized(self):
         OrganizationOwnership.objects.filter(user=self.owner_a).delete()
         self.assertEqual(
-            set(Organization.objects.authorized(self.owner_a, self.manage)),
+            set(Organization.objects.permitted(self.owner_a, self.manage)),
             set(),
         )
         hidden = self.owner_client.get(
@@ -966,7 +966,7 @@ class OrgScopedAdminRequestTests(TestCase):
         OrganizationOwnership.objects.create(
             organization=self.org_a, user=self.owner_a,
         )
-        managed = set(Organization.objects.authorized(self.owner_a, self.manage))
+        managed = set(Organization.objects.permitted(self.owner_a, self.manage))
         self.assertEqual(managed, {self.org_a})
         shown = self.owner_client.get(
             reverse('admin:gh_permissions_organization_changelist'),
@@ -988,10 +988,10 @@ class OrgScopedAdminRequestTests(TestCase):
         grant.user = self.owner_b
         grant.save()
         self.assertNotIn(
-            self.org_a, Organization.objects.authorized(self.owner_a, self.manage),
+            self.org_a, Organization.objects.permitted(self.owner_a, self.manage),
         )
         self.assertIn(
-            self.org_a, Organization.objects.authorized(self.owner_b, self.manage),
+            self.org_a, Organization.objects.permitted(self.owner_b, self.manage),
         )
         self.assertContains(
             self.foreign_client.get(
@@ -1005,7 +1005,7 @@ class OrgScopedAdminRequestTests(TestCase):
         )
         grant.delete()
         self.assertNotIn(
-            self.org_a, Organization.objects.authorized(self.owner_b, self.manage),
+            self.org_a, Organization.objects.permitted(self.owner_b, self.manage),
         )
         self._closed(
             self.foreign_client,
@@ -1016,11 +1016,11 @@ class OrgScopedAdminRequestTests(TestCase):
         backend = GhAuthorizationBackend()
         self.assertTrue(backend.has_perm(self.owner_a, permission_code(self.read), self.repo_a))
         self.assertEqual(
-            set(Repository.objects.authorized(self.owner_a, self.read)),
+            set(Repository.objects.permitted(self.owner_a, self.read)),
             {self.repo_a, self.repo_a2},
         )
         self.assertEqual(
-            set(Organization.objects.authorized(self.owner_a, self.manage)),
+            set(Organization.objects.permitted(self.owner_a, self.manage)),
             {self.org_a, self.org_a2},
         )
         self.team_a.members.add(self.staff_empty)
@@ -1035,7 +1035,7 @@ class OrgScopedAdminRequestTests(TestCase):
             backend.has_perm(self.staff_empty, permission_code(self.write), self.repo_a),
         )
         self.assertEqual(
-            list(Organization.objects.authorized(self.staff_empty, self.manage)),
+            list(Organization.objects.permitted(self.staff_empty, self.manage)),
             [],
         )
         listing = self.empty_client.get(
@@ -1055,7 +1055,7 @@ class OrgScopedAdminRequestTests(TestCase):
         OrgScopedAdmin.management_codename = 'missing_manage'
         try:
             self.assertEqual(
-                set(Organization.objects.authorized(self.owner_a, self.manage)),
+                set(Organization.objects.permitted(self.owner_a, self.manage)),
                 {self.org_a, self.org_a2},
             )
             listing = self.owner_client.get(
@@ -1094,7 +1094,7 @@ class OrgScopedAdminRequestTests(TestCase):
         self.assertEqual(team.pk, self.org_a.pk)
         self.assertIn(
             team.pk,
-            Organization.objects.authorized(
+            Organization.objects.permitted(
                 self.owner_a, self.manage,
             ).values_list('pk', flat=True),
         )

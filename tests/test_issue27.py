@@ -42,7 +42,7 @@ from gh_permissions.services import (
     rename_user,
 )
 from tests.fixtures import (
-    gh_trusts, permission_code, policy_sql_text, repository_permission,
+    gh_trusts, permission_code, lockfile_text, repository_permission,
 )
 from tests.test_migration_0002 import _ALIAS, _wipe
 
@@ -402,7 +402,7 @@ class OwnershipAndCollaborationTest(TestCase):
             'OrganizationOwnership',
             'IssuePermissions',
         ])
-        rendered = policy_sql_text()
+        rendered = lockfile_text()
         self.assertIn('schema_version: 1', rendered)
         self.assertIn('RepositoryCollaborator', rendered)
         self.assertIn('IssuePermissions', rendered)

@@ -65,7 +65,7 @@ USER_SPECS = (
         'is_superuser': True,
         'is_staff': True,
         'proves': (
-            'application superuser; inquiries list persisted grants only'
+            'application superuser; checks list persisted grants only'
         ),
     },
     {

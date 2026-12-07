@@ -34,14 +34,14 @@ def permission_code(permission):
     )
 
 
-def gh_policy_document():
-    """Policy document for the installed GH backend."""
-    return GhAuthorizationBackend().policy_document()
+def gh_lockfile():
+    """Lockfile for the installed GH backend."""
+    return GhAuthorizationBackend().build_lockfile()
 
 
 def gh_trusts():
-    """``(content model label, trust row)`` in policy-document order."""
-    backends = gh_policy_document()['backends']
+    """``(content model label, trust row)`` in lockfile order."""
+    backends = gh_lockfile()['backends']
     if len(backends) != 1:
         raise AssertionError(
             'expected one GH policy backend, got %r'
@@ -54,15 +54,15 @@ def gh_trusts():
     return rows
 
 
-def policy_sql_text():
-    """Canonical policy YAML from the public ``trusts_policy_sql`` command."""
+def lockfile_text():
+    """Canonical YAML from the public ``trusts_lockfile`` command."""
     buf = StringIO()
-    call_command('trusts_policy_sql', stdout=buf)
+    call_command('trusts_lockfile', stdout=buf)
     return buf.getvalue()
 
 
 def guard_ok(request, pk):
-    """Trivial view body. Tests wrap it with ``authorization_required``."""
+    """Trivial view body. Tests wrap it with ``permission_required``."""
     return 'ok'
 
 

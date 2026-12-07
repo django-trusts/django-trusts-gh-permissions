@@ -1,6 +1,6 @@
 """An active superuser has no free pass in gh-permissions.
 
-Core's checked-user override is not registered. Reverse inquiries,
+Core's checked-user override is not registered. Reverse checks,
 object ``has_perm``, permission enumeration, ``.authorized``, the
 relationship services, and the scoped admin follow the same grants as
 any other user. Django's own ``User.has_perm`` and stock
@@ -29,7 +29,7 @@ from gh_permissions.services import (
     create_repository,
     create_user,
 )
-from trusts.decorators import authorization_required
+from trusts.decorators import permission_required
 from tests.fixtures import guard_ok
 
 
@@ -37,7 +37,7 @@ _READ = 'gh_permissions.read_repository'
 _MANAGE = 'gh_permissions.manage_organization'
 
 
-_manage_guard = authorization_required(Organization, _MANAGE)(guard_ok)
+_manage_guard = permission_required(Organization, _MANAGE)(guard_ok)
 
 
 def _request(user):
@@ -85,7 +85,7 @@ class SuperuserGrantTests(TestCase):
             )
             self.assertNotIn(
                 self.repository,
-                set(Repository.objects.authorized(user, self.read)),
+                set(Repository.objects.permitted(user, self.read)),
             )
             self.assertNotIn(
                 user,
@@ -132,11 +132,11 @@ class SuperuserGrantTests(TestCase):
             )
             self.assertIn(
                 self.organization,
-                set(Organization.objects.authorized(user, self.manage)),
+                set(Organization.objects.permitted(user, self.manage)),
             )
             self.assertIn(
                 self.repository,
-                set(Repository.objects.authorized(user, self.read)),
+                set(Repository.objects.permitted(user, self.read)),
             )
             self.assertIn(
                 user,
@@ -175,7 +175,7 @@ class SuperuserGrantTests(TestCase):
         )
         self.assertNotIn(
             self.organization,
-            set(Organization.objects.authorized(self.superuser, self.manage)),
+            set(Organization.objects.permitted(self.superuser, self.manage)),
         )
         self.assertNotIn(
             self.superuser,
@@ -238,7 +238,7 @@ class SuperuserGrantTests(TestCase):
         self.assertIn(self.organization, visible)
         self.assertIn(self.superuser.personal_organization, visible)
 
-    def test_authorization_required_denies_an_ungranted_superuser(self):
+    def test_permission_required_denies_an_ungranted_superuser(self):
         with self.assertRaises(PermissionDenied):
             _manage_guard(_request(self.superuser), pk=self.organization.pk)
         self.assertEqual(

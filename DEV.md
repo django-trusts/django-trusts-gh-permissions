@@ -10,18 +10,16 @@ points at `README.md`, not this file.
 This tree is `django-trusts-gh-permissions==0.1.0.dev0` against the
 final core library floor `django-trusts>=1.0.0.dev3,<2`
 ([django-trusts#112](https://github.com/django-trusts/django-trusts/pull/112)
-merge `11058641b533e0f8489598e0b1f5cbe5d42a81db`). Pair CI,
-`requirements.txt`, and `scripts/django-trusts.pin` point at
-[django-trusts#371](https://github.com/django-trusts/django-trusts/pull/371)
-and [#372](https://github.com/django-trusts/django-trusts/pull/372),
-merged on dev at `a23d2adc22afaf12c423f2dc1ca43c43b586f50f`. That commit
-replaces the `along=` reset field with a path condition. gh-permissions registers
+merge `11058641b533e0f8489598e0b1f5cbe5d42a81db`). Pair CI, `requirements.txt`, and `scripts/django-trusts.pin` point at
+django-trusts dev `ba3f927ade65904b38039331e1225da8eb4e8696` (#379) so the
+exact-pin jobs see the lockfile names. The previous pin `a23d2adc22afaf12c423f2dc1ca43c43b586f50f`
+(#371 and #372) replaced the `along=` reset field with a path condition. gh-permissions registers
 no user override. An active superuser
 is included in a reverse permitted-user set only with a real grant,
 and does not skip `manage_organization` or the admin scope filter.
-The committed `trusts-policy.lock.yaml` is the MySQL 8.4
+The committed `trusts.lock.yaml` is the MySQL 8.4
 rendering, matching deployment. SQLite CI renders a job-local lockfile
-and points `TRUSTS_POLICY_LOCKFILE` at that path, so `trusts.E009` and
+and points `TRUSTS_LOCKFILE` at that path, so `trusts.E009` and
 the byte comparison still run on SQLite. Do not float past this commit.
 The paired Core also contains delegation #280, permission content-type
 enforcement #269, and terminal permission collections #264.
@@ -29,7 +27,7 @@ enforcement #269, and terminal permission collections #264.
 [#46](https://github.com/django-trusts/django-trusts-gh-permissions/issues/46)
 is the consumer acceptance proof: `IssuePermissions` applies `triage_issue`
 at one issue and its sub-issues through a relative eight-edge ceiling. Reverse
-inquiry on a descendant returns its active assignees. A parent, sibling, unrelated
+check on a descendant returns its active assignees. A parent, sibling, unrelated
 tree, and depth nine are denied. Re-parenting moves effective authority. This
 is an example policy and does not claim GitHub's repository-level triage role
 natively inherits through sub-issues.
@@ -61,7 +59,7 @@ together; collaborator create, update, delete, and permission-bundle
 replacement; team-repository grant create, update, and delete; and
 team delete. Each call is one `transaction.atomic`. It
 `select_for_update`s the persisted organization before
-`Organization.objects.authorized(..., manage_organization)` and before
+`Organization.objects.permitted(..., manage_organization)` and before
 the mutation. Submitted instances are not evidence: the functions
 resolve primary keys inside that transaction. An update authorizes the
 stored organization and any replacement organization. A team-repository
@@ -70,9 +68,9 @@ organization to be the same row, on the stored pair and on any
 replacement. `QuerySet.create` still does not call `clean`, so the
 service performs that comparison itself. Missing, duplicate,
 cross-organization, and undefined shapes raise before any write. An
-active superuser used to skip only the inquiry. That skip is gone:
+active superuser used to skip only the check. That skip is gone:
 the actor needs `manage_organization`, superuser or not. A persisted
-inactive actor is denied before the inquiry, including an inactive
+inactive actor is denied before the check, including an inactive
 owner and an inactive superuser who already owns the organization.
 Existence and same-organization checks still apply. `.authorized`
 does not gain a row for a superuser who has no ownership row.
@@ -93,7 +91,7 @@ personal organization is deleted with the user, so it is not one of
 those survivors. An active superuser may not add the first owner of
 an organization that has none, and may not remove the last one.
 A persisted inactive actor is still denied before the ownership
-inquiry.
+check.
 
 `move_team_organization` and `move_repository_organization` lock the
 stored row and both organizations, then refuse. A move would re-scope
@@ -183,7 +181,7 @@ reset the unpublished GH schema: `Account` became `AUTH_USER_MODEL`,
 `PermissionBundle` flattened to `Team.allowed_operations`, grant rows
 were renamed to `UserRepositoryPermission` /
 `TeamRepositoryPermission`, unused `Organization.members` was removed,
-and listings use stock `AuthorizedManager`. App label stays
+and listings use stock `PermittedManager`. App label stays
 `gh_permissions`; `0001_initial` was regenerated for a clean-database
 reset.
 
@@ -220,7 +218,7 @@ Public relations used to authorize: `user.teams`,
 `team.allowed_operations`, `repository.organization`, and
 `collaborator.permissions`, plus `issue.parent` and
 `issue_triage_grant.permissions`. Callers pass `AUTH_USER_MODEL` and
-`auth.Permission` **instances**. `Repository.objects.authorized` takes
+`auth.Permission` **instances**. `Repository.objects.permitted` takes
 the permission instance. `has_perm` and `permitted` accept
 `gh_permissions.read_repository` (and the write and admin codenames)
 as the string alias.
@@ -235,7 +233,7 @@ and `&`. Literal Python `in` is unsupported. There is no aggregate
 
 `GhAuthorizationBackend` is a mixin-only registry host
 (`TrustModelBackendMixin` + `BaseBackend`). It is **not**
-`TrustModelBackend`. `Repository.objects.authorized` takes an
+`TrustModelBackend`. `Repository.objects.permitted` takes an
 `auth.Permission` instance. `has_perm` takes the permission string.
 The permitted-user adapters accept that instance or its Django
 permission string.
@@ -297,9 +295,9 @@ them.
 
 The job installs `requirements.txt`, then force-reinstalls Core from
 the chosen revision with `--no-deps`, and logs the Core commit. It
-runs the full test suite, then generates the SQLite policy lockfile.
+runs the full test suite, then generates the SQLite lockfile.
 If generation fails, the job fails. The file is uploaded as the
-`sqlite-policy-lock` artifact and kept for seven days. The job does
+`sqlite-lockfile` artifact and kept for seven days. The job does
 not comment on pull requests. It also runs from a manual dispatch and
 every night.
 
@@ -308,11 +306,11 @@ every night.
 ```
 python -m pip install "Django>=6.1,<6.2" coverage
 python -m pip install -e .
-# Committed trusts-policy.lock.yaml is MySQL 8.4. The SQLite suite
+# Committed trusts.lock.yaml is MySQL 8.4. The SQLite suite
 # compares a rendering at its own path.
-export TRUSTS_POLICY_LOCKFILE="$(pwd)/.ci/trusts-policy.sqlite.lock.yaml"
+export TRUSTS_LOCKFILE="$(pwd)/.ci/trusts.sqlite.lock.yaml"
 mkdir -p .ci
-python -m django trusts_policy_sql --lock --settings=tests.settings
+python -m django trusts_lockfile --lock --settings=tests.settings
 python -m tests.runtests
 python -m django check --settings=tests.settings
 ```
@@ -342,7 +340,7 @@ Counted as physical lines in this tree (generated `0001_initial` is listed with 
 | Registry host | `backends.py` | Mixin-only `AUTHENTICATION_BACKENDS` path; object-level `auth.Permission` codenames come from the mixin |
 | Ready contribution | `apps.py` | Checks the canonical backend, then owner-group seed on `post_migrate` |
 | Admin scope plumbing | `_admin_scope.py` | Private stock-admin mixin. No GH model nouns and no registry or compiler calls |
-| GH admin adapter | `admin.py` | `manage_organization` lookup, `Organization.objects.authorized`, path declarations, alignment |
+| GH admin adapter | `admin.py` | `manage_organization` lookup, `Organization.objects.permitted`, path declarations, alignment |
 | Framework glue copied locally | **0** | Core owns validation, correlated `EXISTS`, `.authorized` control flow, checks |
 
 Package version is **0.1.0.dev0**.

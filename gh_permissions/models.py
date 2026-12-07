@@ -24,7 +24,7 @@ from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from trusts.models import AuthorizedManager, PermittedUsersMixin
+from trusts.models import PermittedManager, PermittedUsersMixin
 
 
 class Alias(models.Model):
@@ -71,7 +71,7 @@ class Organization(models.Model):
         blank=True,
     )
 
-    objects = AuthorizedManager()
+    objects = PermittedManager()
 
     class Meta:
         permissions = (
@@ -160,14 +160,14 @@ class Team(models.Model):
 
 
 class Repository(PermittedUsersMixin, models.Model):
-    """Protected resource. ``.authorized(user, operation)`` takes a Permission."""
+    """Protected resource. ``.permitted(user, operation)`` takes a Permission."""
 
     organization = models.ForeignKey(
         Organization, related_name='repositories', on_delete=models.CASCADE,
     )
     name = models.CharField(max_length=40)
 
-    objects = AuthorizedManager()
+    objects = PermittedManager()
 
     class Meta:
         verbose_name = 'repository'
@@ -212,7 +212,7 @@ class Issue(PermittedUsersMixin, models.Model):
     title = models.CharField(max_length=255)
     reset_inheritance = models.BooleanField(null=True)
 
-    objects = AuthorizedManager()
+    objects = PermittedManager()
 
     class Meta:
         permissions = (

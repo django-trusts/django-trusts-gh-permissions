@@ -621,16 +621,16 @@ class SeededOwnerAdminPathTests(TestCase):
         self.assertEqual(foreign_team.status_code, 302)
         self.assertEqual(foreign_team['Location'], reverse('admin:index'))
         self.assertEqual(
-            set(Organization.objects.authorized(self.superuser, self.manage)),
+            set(Organization.objects.permitted(self.superuser, self.manage)),
             {self.superuser.personal_organization},
         )
         self.assertNotIn(
             self.organization,
-            set(Organization.objects.authorized(self.superuser, self.manage)),
+            set(Organization.objects.permitted(self.superuser, self.manage)),
         )
         self.assertNotIn(
             self.foreign,
-            set(Organization.objects.authorized(self.superuser, self.manage)),
+            set(Organization.objects.permitted(self.superuser, self.manage)),
         )
         self.assertTrue(
             self.superuser.has_perm(
@@ -639,5 +639,5 @@ class SeededOwnerAdminPathTests(TestCase):
         )
         self.assertIn(
             self.organization,
-            set(Organization.objects.authorized(self.owner, self.manage)),
+            set(Organization.objects.permitted(self.owner, self.manage)),
         )

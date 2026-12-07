@@ -134,7 +134,7 @@ def _assert_grant(test, user, repository, permission, codename, granted):
     User = get_user_model()
     test.assertEqual(user.has_perm(codename, repository), granted)
     listed = repository in set(
-        Repository.objects.authorized(user, permission)
+        Repository.objects.permitted(user, permission)
     )
     test.assertEqual(listed, granted)
     by_code = set(User.objects.permitted(repository, codename))
@@ -440,21 +440,21 @@ class RelationshipWriteTests(TestCase):
         self.assertFalse(self.member.has_perm(_MANAGE, self.repo))
         self.assertNotIn(
             self.repo,
-            set(Repository.objects.authorized(self.collaborator, self.manage)),
+            set(Repository.objects.permitted(self.collaborator, self.manage)),
         )
         self.assertNotIn(
             self.repo,
-            set(Repository.objects.authorized(self.member, self.manage)),
+            set(Repository.objects.permitted(self.member, self.manage)),
         )
         self.assertFalse(self.collaborator.has_perm(_MANAGE, self.org))
         self.assertFalse(self.member.has_perm(_MANAGE, self.org))
         self.assertNotIn(
             self.org,
-            set(Organization.objects.authorized(self.collaborator, self.manage)),
+            set(Organization.objects.permitted(self.collaborator, self.manage)),
         )
         self.assertNotIn(
             self.org,
-            set(Organization.objects.authorized(self.member, self.manage)),
+            set(Organization.objects.permitted(self.member, self.manage)),
         )
         _assert_no_mutation(
             self,
@@ -499,13 +499,13 @@ class RelationshipWriteTests(TestCase):
         self.assertFalse(self.member.has_perm(_MANAGE, self.org))
         self.assertNotIn(
             self.org,
-            set(Organization.objects.authorized(self.member, self.manage)),
+            set(Organization.objects.permitted(self.member, self.manage)),
         )
         add_organization_owner(self.owner, self.org.pk, self.target.pk)
         self.assertTrue(self.target.has_perm(_MANAGE, self.org))
         self.assertIn(
             self.org,
-            set(Organization.objects.authorized(self.target, self.manage)),
+            set(Organization.objects.permitted(self.target, self.manage)),
         )
         self.assertFalse(self.member.has_perm(_MANAGE, self.org))
         add_organization_owner(self.target, self.org.pk, self.unrelated.pk)
@@ -843,7 +843,7 @@ class RelationshipWriteTests(TestCase):
         events = []
         original_fetch = QuerySet._fetch_all
         original_atomic = services.transaction.atomic
-        original_authorized = Organization.objects.authorized
+        original_permitted = Organization.objects.permitted
 
         def fetch(queryset):
             if queryset.query.select_for_update:
@@ -864,14 +864,18 @@ class RelationshipWriteTests(TestCase):
         def atomic(*args, **kwargs):
             return RecordingAtomic(original_atomic(*args, **kwargs))
 
-        def authorized(self, user, permission, extra_q=None):
+        def permitted(self, user, permission, conditions=(), *, extra_q=None,
+                      backend=None, **skip_flags):
             events.append('inquiry')
-            return original_authorized(user, permission, extra_q=extra_q)
+            return original_permitted(
+                user, permission, conditions,
+                extra_q=extra_q, backend=backend, **skip_flags,
+            )
 
         with patch.object(QuerySet, '_fetch_all', fetch):
             with patch.object(services.transaction, 'atomic', atomic):
                 with patch.object(
-                    type(Organization.objects), 'authorized', authorized,
+                    type(Organization.objects), 'permitted', permitted,
                 ):
                     add_organization_owner(
                         self.owner, self.org.pk, self.target.pk,
@@ -893,11 +897,11 @@ class RelationshipWriteTests(TestCase):
         )
         self.assertNotIn(
             self.org,
-            set(Organization.objects.authorized(superuser, self.manage)),
+            set(Organization.objects.permitted(superuser, self.manage)),
         )
         self.assertNotIn(
             self.repo,
-            set(Repository.objects.authorized(superuser, self.read)),
+            set(Repository.objects.permitted(superuser, self.read)),
         )
         before_permissions = set(self.collaboration.permissions.all())
         for call in (
@@ -923,7 +927,7 @@ class RelationshipWriteTests(TestCase):
         )
         self.assertNotIn(
             self.org,
-            set(Organization.objects.authorized(superuser, self.manage)),
+            set(Organization.objects.permitted(superuser, self.manage)),
         )
 
     def test_inactive_ordinary_owner_is_denied(self):
@@ -996,7 +1000,7 @@ class RelationshipWriteTests(TestCase):
         )
         self.assertNotIn(
             self.org,
-            set(Organization.objects.authorized(superuser, self.manage)),
+            set(Organization.objects.permitted(superuser, self.manage)),
         )
         self.assertFalse(superuser.has_perm(_MANAGE, self.org))
         _assert_no_mutation(
@@ -1124,20 +1128,24 @@ class RelationshipWriteTests(TestCase):
         self.assertFalse(bare.ownerships.exists())
         self.assertNotIn(
             bare,
-            set(Organization.objects.authorized(superuser, self.manage)),
+            set(Organization.objects.permitted(superuser, self.manage)),
         )
 
 
 def _assert_inquiry_not_called(test, call):
     events = []
-    original = Organization.objects.authorized
+    original = Organization.objects.permitted
 
-    def authorized(self, user, permission, extra_q=None):
+    def permitted(self, user, permission, conditions=(), *, extra_q=None,
+                  backend=None, **skip_flags):
         events.append('inquiry')
-        return original(user, permission, extra_q)
+        return original(
+            user, permission, conditions,
+            extra_q=extra_q, backend=backend, **skip_flags,
+        )
 
     try:
-        with patch.object(type(Organization.objects), 'authorized', authorized):
+        with patch.object(type(Organization.objects), 'permitted', permitted):
             call()
     finally:
         test.assertEqual(events, [])
@@ -1183,7 +1191,7 @@ class OwnershipRetentionTests(TestCase):
         self.assertFalse(self.member.has_perm(_MANAGE, self.org))
         self.assertNotIn(
             self.org,
-            set(Organization.objects.authorized(self.member, self.manage)),
+            set(Organization.objects.permitted(self.member, self.manage)),
         )
 
         second = add_organization_owner(
@@ -1199,7 +1207,7 @@ class OwnershipRetentionTests(TestCase):
         self.assertFalse(self.member.has_perm(_MANAGE, self.org))
         self.assertIn(
             self.org,
-            set(Organization.objects.authorized(fresh, self.manage)),
+            set(Organization.objects.permitted(fresh, self.manage)),
         )
 
         OrganizationOwnership.objects.create(
@@ -1227,11 +1235,11 @@ class OwnershipRetentionTests(TestCase):
         self.assertFalse(self.owner.has_perm(_MANAGE, self.org))
         self.assertIn(
             self.org,
-            set(Organization.objects.authorized(self.member, self.manage)),
+            set(Organization.objects.permitted(self.member, self.manage)),
         )
         self.assertNotIn(
             self.org,
-            set(Organization.objects.authorized(self.owner, self.manage)),
+            set(Organization.objects.permitted(self.owner, self.manage)),
         )
 
     def test_last_conventional_owner_cannot_be_deleted_or_moved(self):
@@ -1342,7 +1350,7 @@ class OwnershipRetentionTests(TestCase):
         self.assertTrue(self.member.has_perm(_MANAGE, bare))
         self.assertIn(
             bare,
-            set(Organization.objects.authorized(superuser, self.manage)),
+            set(Organization.objects.permitted(superuser, self.manage)),
         )
 
         def remove_only_member():
@@ -1373,7 +1381,7 @@ class OwnershipRetentionTests(TestCase):
         self.assertEqual(bare.ownerships.count(), 1)
         self.assertNotIn(
             bare,
-            set(Organization.objects.authorized(superuser, self.manage)),
+            set(Organization.objects.permitted(superuser, self.manage)),
         )
 
     def test_ownership_delete_locks_the_organization_before_the_inquiry(self):
@@ -1385,7 +1393,7 @@ class OwnershipRetentionTests(TestCase):
         events = []
         original_fetch = QuerySet._fetch_all
         original_atomic = services.transaction.atomic
-        original_authorized = Organization.objects.authorized
+        original_permitted = Organization.objects.permitted
 
         def fetch(queryset):
             if queryset.query.select_for_update:
@@ -1406,14 +1414,18 @@ class OwnershipRetentionTests(TestCase):
         def atomic(*args, **kwargs):
             return RecordingAtomic(original_atomic(*args, **kwargs))
 
-        def authorized(self, user, permission, extra_q=None):
+        def permitted(self, user, permission, conditions=(), *, extra_q=None,
+                      backend=None, **skip_flags):
             events.append('inquiry')
-            return original_authorized(user, permission, extra_q=extra_q)
+            return original_permitted(
+                user, permission, conditions,
+                extra_q=extra_q, backend=backend, **skip_flags,
+            )
 
         with patch.object(QuerySet, '_fetch_all', fetch):
             with patch.object(services.transaction, 'atomic', atomic):
                 with patch.object(
-                    type(Organization.objects), 'authorized', authorized,
+                    type(Organization.objects), 'permitted', permitted,
                 ):
                     delete_organization_ownership(self.owner, second.pk)
         lock_at = events.index(('lock', Organization))
